@@ -38,8 +38,11 @@ tidy-check:
 	done
 
 fmt:
-	$(GO) fmt ./...
-	$(GOLANGCI_LINT) fmt --no-config --enable gofmt --enable goimports
+	@set -eu; \
+	for dir in $(GO_MOD_DIRS); do \
+		echo "==> formatting $$dir"; \
+		( cd "$$dir" && $(GO) fmt ./... && $(GOLANGCI_LINT) fmt --no-config --enable gofmt --enable goimports ); \
+	done
 
 # -o /dev/null: docsync and the example are main packages, and compiling them
 # must not drop binaries into the tree.
@@ -54,10 +57,15 @@ test:
 	$(GO) test ./...
 
 lint:
-	$(GOLANGCI_LINT) fmt --no-config --enable gofmt --enable goimports --diff
-	$(GO) vet ./...
-	$(GOLANGCI_LINT) run --no-config
-	$(NILAWAY) -include-pkgs="$$($(GO) list -m)" ./...
+	@set -eu; \
+	for dir in $(GO_MOD_DIRS); do \
+		echo "==> linting $$dir"; \
+		( cd "$$dir" && \
+			$(GOLANGCI_LINT) fmt --no-config --enable gofmt --enable goimports --diff && \
+			$(GO) vet ./... && \
+			$(GOLANGCI_LINT) run --no-config && \
+			$(NILAWAY) -include-pkgs="$$($(GO) list -m)" ./... ); \
+	done
 
 check: tidy-check
 	$(MAKE) lint

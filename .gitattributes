@@ -3,4 +3,6 @@
 
 # Swagger contract and generated client emitted by tools/docsync
 /tools/docsync/swagger/** linguist-generated=true
-/generated/** linguist-generated=true
+/miniprogram/** linguist-generated=true
+/official/** linguist-generated=true
+/swagger/** linguist-generated=true

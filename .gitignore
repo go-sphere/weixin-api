@@ -32,6 +32,9 @@ skills-lock.json
 # directory, so it must be excluded explicitly).
 /examples/gin-login/gin-login
 
+# `go build` output of the docsync tool module.
+/tools/docsync/docsync
+
 # docsync local page cache: raw response bytes, one file per doc page, so the
 # swagger/Go generation stages run offline (see tools/docsync/README.md).
 # manifest.json is committed, the cache is not. Safe to delete; `make docs-crawl`
