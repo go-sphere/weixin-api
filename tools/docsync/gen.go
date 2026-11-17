@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode"
 
-	. "github.com/dave/jennifer/jen"
+	. "github.com/dave/jennifer/jen" //nolint:staticcheck // ST1001: jennifer DSL idiom
 )
 
 // generateGoClient renders the extracted operations as a Go client package.

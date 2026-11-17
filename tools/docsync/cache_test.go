@@ -71,6 +71,9 @@ func TestPageCacheRoundTrip(t *testing.T) {
 		t.Fatalf("pages = %d, want 1", len(pages))
 	}
 	got := pages[cacheCanonical]
+	if got == nil {
+		t.Fatalf("missing cached page %s", cacheCanonical)
+	}
 	if got.Hash != m.Pages[cacheCanonical].Hash {
 		t.Errorf("hash = %s, want %s", got.Hash, m.Pages[cacheCanonical].Hash)
 	}
@@ -121,6 +124,9 @@ func TestPageCacheStalePageWarnsUnchanged(t *testing.T) {
 		t.Fatalf("a stale page must not fail the run: %v", err)
 	}
 	got := pages[cacheCanonical]
+	if got == nil {
+		t.Fatalf("missing cached page %s", cacheCanonical)
+	}
 	if got.Hash == m.Pages[cacheCanonical].Hash {
 		t.Fatal("fixture is not actually stale: hash still matches the manifest")
 	}

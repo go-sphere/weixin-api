@@ -188,18 +188,18 @@ func renderOperation(op *Operation) *openapi3.Operation {
 				},
 			},
 		}})
-		return o
-	}
-	o.Responses = openapi3.NewResponses(
-		openapi3.WithStatus(200, &openapi3.ResponseRef{Value: &openapi3.Response{
-			Description: &op.Summary,
-			Content: openapi3.Content{
-				"application/json": &openapi3.MediaType{
-					Schema: schemaRef(op.ID + "Response"),
+	} else {
+		o.Responses = openapi3.NewResponses(
+			openapi3.WithStatus(200, &openapi3.ResponseRef{Value: &openapi3.Response{
+				Description: &op.Summary,
+				Content: openapi3.Content{
+					"application/json": &openapi3.MediaType{
+						Schema: schemaRef(op.ID + "Response"),
+					},
 				},
-			},
-		}}),
-	)
+			}}),
+		)
+	}
 	for _, f := range op.Query {
 		o.Parameters = append(o.Parameters, &openapi3.ParameterRef{
 			Value: &openapi3.Parameter{
@@ -287,9 +287,14 @@ func objectSchema(fields []Field) *openapi3.Schema {
 // spell out in separate payload blocks.
 func fieldSchema(f Field) *openapi3.Schema {
 	if f.Type == "array" {
-		items := &openapi3.Schema{Type: &openapi3.Types{"string"}}
+		var items *openapi3.Schema
 		if len(f.Fields) > 0 {
 			items = objectSchema(f.Fields)
+		} else {
+			items = &openapi3.Schema{
+				Type:   &openapi3.Types{openAPIType(f.ItemsType)},
+				Format: openAPIFormat(f.ItemsType),
+			}
 		}
 		return &openapi3.Schema{
 			Type:        &openapi3.Types{"array"},

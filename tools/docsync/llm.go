@@ -83,7 +83,7 @@ func refineWithLLM(ctx context.Context, pages map[string]*page, ops []*Operation
 	var targets []*llmTarget
 	for _, url := range slices.Sorted(maps.Keys(pages)) {
 		p := pages[url]
-		if len(p.Ops) > 0 {
+		if p == nil || len(p.Ops) > 0 {
 			continue
 		}
 		text := string(p.Body)
@@ -211,14 +211,13 @@ func operationFromToolArgs(pageURL, title string, args []byte) (*Operation, erro
 	if payload.Method == "" || !strings.HasPrefix(payload.Path, "/") {
 		return nil, errors.New("tool args missing method/path")
 	}
-	for i := range payload.Query {
-		payload.Query[i].Type = normalizeFieldType(payload.Query[i].Type, payload.Query[i].Desc)
-	}
-	for i := range payload.Body {
-		payload.Body[i].Type = normalizeType(payload.Body[i].Type)
-	}
-	for i := range payload.Response {
-		payload.Response[i].Type = normalizeFieldType(payload.Response[i].Type, payload.Response[i].Desc)
+	for _, fields := range [][]Field{payload.Query, payload.Body, payload.Response} {
+		for i := range fields {
+			fields[i].Type = normalizeFieldType(fields[i].Type, fields[i].Desc)
+			if fields[i].Type == "array" {
+				fields[i].ItemsType = arrayElementType(fields[i].Type, fields[i].Desc)
+			}
+		}
 	}
 	return &Operation{
 		Tree:     treeOf(pageURL),

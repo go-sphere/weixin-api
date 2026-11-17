@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -449,10 +450,7 @@ func TestAuthDetection(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			var tokens []*Operation
-			for _, op := range parseOperations("https://x/api_base_x.html", "x", content) {
-				tokens = append(tokens, op)
-			}
+			tokens := parseOperations("https://x/api_base_x.html", "x", content)
 			if len(tokens) != 1 {
 				t.Fatalf("ops = %d", len(tokens))
 			}
@@ -639,5 +637,120 @@ func TestGeneratedArtifactsAreFreeOfAmbiguousUnicode(t *testing.T) {
 				break
 			}
 		}
+	}
+}
+
+func TestBinarySwaggerKeepsParametersAndRequestBody(t *testing.T) {
+	op := &Operation{
+		ID:             "PostWxaGetwxacodeunlimit",
+		Method:         "POST",
+		Path:           "/wxa/getwxacodeunlimit",
+		Summary:        "获取小程序码",
+		Page:           "https://developers.weixin.qq.com/miniprogram/dev/server/API/qrcode-link/qr-code/api_getwxacodeunlimit.html",
+		BinaryResponse: true,
+		Query: []Field{
+			{Name: "access_token", Type: "string", Required: true, Desc: "接口调用凭证"},
+		},
+		Body: []Field{
+			{Name: "scene", Type: "string", Required: true, Desc: "场景值"},
+		},
+	}
+	jsonDoc, _, err := buildSwagger(t.Context(), "test", []*Operation{op})
+	if err != nil {
+		t.Fatalf("buildSwagger: %v", err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(jsonDoc, &doc); err != nil {
+		t.Fatal(err)
+	}
+	paths := doc["paths"].(map[string]any)
+	pathItem := paths["/wxa/getwxacodeunlimit"].(map[string]any)
+	post := pathItem["post"].(map[string]any)
+	if post["parameters"] == nil {
+		t.Errorf("binary operation missing query parameters: %s", jsonDoc)
+	}
+	if post["requestBody"] == nil {
+		t.Errorf("binary operation missing requestBody: %s", jsonDoc)
+	}
+}
+
+func TestSwaggerArrayItemsType(t *testing.T) {
+	op := &Operation{
+		ID:      "PostTestArrays",
+		Method:  "POST",
+		Path:    "/test/arrays",
+		Summary: "数组类型测试",
+		Page:    "https://developers.weixin.qq.com/miniprogram/dev/server/API/test.html",
+		Body: []Field{
+			{Name: "ids", Type: "array", ItemsType: "integer", Desc: "IDs"},
+			{Name: "weights", Type: "array", ItemsType: "number", Desc: "Weights"},
+			{Name: "flags", Type: "array", ItemsType: "boolean", Desc: "Flags"},
+			{Name: "objs", Type: "array", ItemsType: "object", Desc: "Objects"},
+		},
+	}
+	jsonDoc, _, err := buildSwagger(t.Context(), "test", []*Operation{op})
+	if err != nil {
+		t.Fatalf("buildSwagger: %v", err)
+	}
+	var doc struct {
+		Components struct {
+			Schemas map[string]struct {
+				Properties map[string]struct {
+					Type  string `json:"type"`
+					Items struct {
+						Type   string `json:"type"`
+						Format string `json:"format"`
+					} `json:"items"`
+				} `json:"properties"`
+			} `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(jsonDoc, &doc); err != nil {
+		t.Fatal(err)
+	}
+	props := doc.Components.Schemas["PostTestArraysRequest"].Properties
+	want := map[string][2]string{
+		"ids":     {"integer", "int64"},
+		"weights": {"number", "double"},
+		"flags":   {"boolean", ""},
+		"objs":    {"object", ""},
+	}
+	for name, exp := range want {
+		p := props[name]
+		if p.Type != "array" || p.Items.Type != exp[0] || p.Items.Format != exp[1] {
+			t.Errorf("%s = %+v, want items (%s, %s)", name, p, exp[0], exp[1])
+		}
+	}
+}
+
+func TestOperationFromToolArgsNormalizesBodyWithDesc(t *testing.T) {
+	args := []byte(`{
+		"method": "post",
+		"path": "/wxa/test/",
+		"query": [{"name": "count", "type": "number", "required": true, "description": "数量"}],
+		"body": [
+			{"name": "lat", "type": "number", "required": true, "description": "纬度（小数点后6位）"},
+			{"name": "uid", "type": "number", "required": false, "description": "用户ID"}
+		],
+		"response": [{"name": "errcode", "type": "number", "required": true, "description": "错误码"}]
+	}`)
+	op, err := operationFromToolArgs("https://developers.weixin.qq.com/miniprogram/dev/server/API/x.html", "测试", args)
+	if err != nil {
+		t.Fatalf("operationFromToolArgs: %v", err)
+	}
+	if op.Query[0].Type != "integer" {
+		t.Errorf("query[0].Type = %q, want integer", op.Query[0].Type)
+	}
+	if op.Body[0].Type != "number" {
+		t.Errorf("body[0].Type = %q, want number (decimal hint)", op.Body[0].Type)
+	}
+	if op.Body[0].Desc == "" {
+		t.Error("body[0].Desc was not decoded from description")
+	}
+	if op.Body[1].Type != "integer" {
+		t.Errorf("body[1].Type = %q, want integer", op.Body[1].Type)
+	}
+	if op.Response[0].Type != "integer" {
+		t.Errorf("response[0].Type = %q, want integer", op.Response[0].Type)
 	}
 }

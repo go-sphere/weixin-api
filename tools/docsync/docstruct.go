@@ -128,8 +128,7 @@ func parseTable(n *html.Node) *Table {
 	var headers []string
 	var rows [][]string
 
-	var handleRow func(tr *html.Node, isHeader bool) bool
-	handleRow = func(tr *html.Node, isHeader bool) bool {
+	handleRow := func(tr *html.Node, isHeader bool) bool {
 		var cells []string
 		for cell := tr.FirstChild; cell != nil; cell = cell.NextSibling {
 			if cell.Type != html.ElementNode {

@@ -133,12 +133,12 @@ func treeOf(pageURL string) string {
 // members in a nested "Xxx Object Payload" block, Fields carries them;
 // ItemsType records the element type for arrays.
 type Field struct {
-	Name      string
-	Type      string // normalized: string | number | boolean | array | object
-	ItemsType string // for arrays: the element type (string | number | boolean | object)
-	Required  bool
-	Desc      string
-	Fields    []Field // nested members (object, or array of object)
+	Name      string  `json:"name"`
+	Type      string  `json:"type"` // normalized: string | number | boolean | array | object
+	ItemsType string  `json:"-"`    // for arrays: the element type (string | number | boolean | object)
+	Required  bool    `json:"required"`
+	Desc      string  `json:"description"`
+	Fields    []Field `json:"-"` // nested members (object, or array of object)
 }
 
 // objectDef is one "Xxx Object Payload" block: the members of a nested object
@@ -1104,7 +1104,11 @@ func collectOperations(pages map[string]*page) ([]*Operation, error) {
 	seen := make(map[string]bool)
 	var ops []*Operation
 	for _, url := range slices.Sorted(maps.Keys(pages)) {
-		for _, op := range pages[url].Ops {
+		p := pages[url]
+		if p == nil {
+			continue
+		}
+		for _, op := range p.Ops {
 			key := op.Tree + " " + op.Method + " " + op.Path
 			if seen[key] {
 				continue

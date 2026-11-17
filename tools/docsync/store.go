@@ -279,11 +279,11 @@ func printReport(w io.Writer, format string, rep *report) {
 	case "json":
 		data, err := json.MarshalIndent(rep, "", "  ")
 		if err != nil {
-			fmt.Fprintf(w, "docsync: marshal report: %v\n", err)
+			_, _ = fmt.Fprintf(w, "docsync: marshal report: %v\n", err)
 			return
 		}
 		data = append(data, '\n')
-		w.Write(data)
+		_, _ = w.Write(data)
 	default:
 		printTextReport(w, rep)
 	}
@@ -291,23 +291,23 @@ func printReport(w io.Writer, format string, rep *report) {
 
 func printTextReport(w io.Writer, rep *report) {
 	for _, s := range rep.Seeds {
-		fmt.Fprintf(w, "%6d pages  %s\n", s.Pages, s.Seed)
+		_, _ = fmt.Fprintf(w, "%6d pages  %s\n", s.Pages, s.Seed)
 	}
-	fmt.Fprintf(w, "%6d total\n", rep.Total)
+	_, _ = fmt.Fprintf(w, "%6d total\n", rep.Total)
 
 	for _, key := range rep.New {
-		fmt.Fprintf(w, "NEW      %s\n", key)
+		_, _ = fmt.Fprintf(w, "NEW      %s\n", key)
 	}
 	for _, c := range rep.Changed {
-		fmt.Fprintf(w, "CHANGED  %s (%s)\n         %s… -> %s…\n", c.URL, c.Title, c.Old[:12], c.New[:12])
+		_, _ = fmt.Fprintf(w, "CHANGED  %s (%s)\n         %s… -> %s…\n", c.URL, c.Title, c.Old[:12], c.New[:12])
 	}
 	for _, key := range rep.Removed {
-		fmt.Fprintf(w, "REMOVED  %s\n", key)
+		_, _ = fmt.Fprintf(w, "REMOVED  %s\n", key)
 	}
 
 	if !rep.drift() {
-		fmt.Fprintln(w, "no documentation changes since the last run")
+		_, _ = fmt.Fprintln(w, "no documentation changes since the last run")
 		return
 	}
-	fmt.Fprintf(w, "%d new, %d changed, %d removed page(s)\n", len(rep.New), len(rep.Changed), len(rep.Removed))
+	_, _ = fmt.Fprintf(w, "%d new, %d changed, %d removed page(s)\n", len(rep.New), len(rep.Changed), len(rep.Removed))
 }

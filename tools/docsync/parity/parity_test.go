@@ -1,8 +1,8 @@
-// Package parity verifies the generated clients against golden expectations
-// captured from the hand-written clients they replaced (see tools/capture).
-// The goldens pin the exact request each call puts on the wire, so a
-// regeneration that changes an endpoint path, parameter name, auth handling,
-// body encoding or content type fails here.
+// Package parity verifies the generated clients (miniprogram.New, official.New)
+// against golden expectations in testdata/golden.json captured from the
+// hand-written clients they replaced. The goldens pin the exact request each
+// call puts on the wire, so a regeneration that changes an endpoint path,
+// parameter name, auth handling, body encoding or content type fails here.
 package parity
 
 import (
@@ -111,7 +111,7 @@ func loadGolden(t *testing.T) map[string]goldenCase {
 	path := filepath.Join("testdata", "golden.json")
 	data, err := os.ReadFile(path)
 	if err != nil {
-		t.Fatalf("read golden: %v (regenerate with the capture test)", err)
+		t.Fatalf("read golden: %v", err)
 	}
 	var out map[string]goldenCase
 	if err := json.Unmarshal(data, &out); err != nil {
@@ -144,11 +144,12 @@ func TestGeneratedMatchesGolden(t *testing.T) {
 				}
 			},
 			// The generated client sends documented-required fields even when
-			// they hold the zero value (P0-3), so an empty CallbackCheckRequest
-			// becomes {"action":"","check_operator":""} where the hand-written
-			// client sent {}. Both are rejected upstream: the caller must set
-			// valid enum values, and an explicit empty value is at least
-			// visible rather than silently missing.
+			// they hold the zero value (P0-3), so an empty
+			// PostCgiBinCallbackCheckRequest becomes
+			// {"action":"","check_operator":""} where the hand-written client
+			// sent {}. Both are rejected upstream: the caller must set valid
+			// enum values, and an explicit empty value is at least visible
+			// rather than silently missing.
 			bodyNote: "required fields are sent even when empty",
 		},
 		{
@@ -271,7 +272,7 @@ func TestGeneratedMatchesGolden(t *testing.T) {
 				gotBody = "{}"
 			}
 			if tc.bodyNote == "" && gotBody != want.Body {
-				if !(strings.HasPrefix(want.Body, "RAW:") && strings.HasPrefix(gotBody, "RAW:")) {
+				if !strings.HasPrefix(want.Body, "RAW:") || !strings.HasPrefix(gotBody, "RAW:") {
 					t.Errorf("body differs:\n got %s\nwant %s", gotBody, want.Body)
 				}
 			}

@@ -70,13 +70,23 @@ type fetchFailure struct {
 // links on doc pages — come back as skips so one bad link does not abort the
 // whole run. A non-nil sink receives each successfully fetched page.
 func crawl(ctx context.Context, client *http.Client, concurrency int, tracked map[string]bool, sink pageSink) (map[string]*page, []fetchFailure, []fetchFailure, error) {
-	prefixes, err := seedPrefixes()
+	return crawlSeeds(ctx, client, concurrency, seedURLs, tracked, sink)
+}
+
+func crawlSeeds(ctx context.Context, client *http.Client, concurrency int, seeds []string, tracked map[string]bool, sink pageSink) (map[string]*page, []fetchFailure, []fetchFailure, error) {
+	prefixes, err := prefixesForSeeds(seeds)
 	if err != nil {
 		return nil, nil, nil, err
 	}
 
-	frontier := slices.Clone(seedURLs)
+	frontier := slices.Clone(seeds)
 	seen := make(map[string]bool, 1024)
+	for _, seed := range frontier {
+		if canonical, ok := canonicalURL(seed); ok {
+			seen[canonical] = true
+		}
+		seen[seed] = true
+	}
 	pages := make(map[string]*page, 1024)
 	var fatal, skipped []fetchFailure
 
@@ -93,7 +103,6 @@ func crawl(ctx context.Context, client *http.Client, concurrency int, tracked ma
 		}
 		wg.Wait()
 
-		var next []string
 		for i, out := range outcomes {
 			if out == nil {
 				return nil, nil, nil, fmt.Errorf("round %d: fetch of %s never ran", round, frontier[i])
@@ -108,6 +117,14 @@ func crawl(ctx context.Context, client *http.Client, concurrency int, tracked ma
 				continue
 			}
 			pages[out.page.Canonical] = out.page
+			seen[out.page.Canonical] = true
+		}
+
+		var next []string
+		for _, out := range outcomes {
+			if out == nil || out.err != nil {
+				continue
+			}
 			for _, link := range out.links {
 				if !seen[link] {
 					seen[link] = true
@@ -120,9 +137,9 @@ func crawl(ctx context.Context, client *http.Client, concurrency int, tracked ma
 	return pages, fatal, skipped, ctx.Err()
 }
 
-func seedPrefixes() ([]string, error) {
-	prefixes := make([]string, 0, len(seedURLs))
-	for _, raw := range seedURLs {
+func prefixesForSeeds(seeds []string) ([]string, error) {
+	prefixes := make([]string, 0, len(seeds))
+	for _, raw := range seeds {
 		u, err := url.Parse(raw)
 		if err != nil {
 			return nil, fmt.Errorf("parse seed %s: %w", raw, err)
@@ -236,20 +253,22 @@ func fetch(ctx context.Context, client *http.Client, raw string) ([]byte, string
 			lastErr = err
 			continue
 		}
-		switch {
-		case resp.StatusCode == http.StatusOK:
+		switch resp.StatusCode {
+		case http.StatusOK:
 			data, err := io.ReadAll(io.LimitReader(resp.Body, maxPageBytes))
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			if err != nil {
 				lastErr = err
 				continue
 			}
 			return data, resp.Request.URL.String(), nil
-		case resp.StatusCode == http.StatusNotFound:
-			resp.Body.Close()
+		case http.StatusNotFound:
+			_, _ = io.CopyN(io.Discard, resp.Body, 4096)
+			_ = resp.Body.Close()
 			return nil, resp.Request.URL.String(), fmt.Errorf("%w (%s)", errNotFound, raw)
 		default:
-			resp.Body.Close()
+			_, _ = io.CopyN(io.Discard, resp.Body, 4096)
+			_ = resp.Body.Close()
 			lastErr = fmt.Errorf("unexpected status %d", resp.StatusCode)
 		}
 	}

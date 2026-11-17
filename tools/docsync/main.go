@@ -126,12 +126,19 @@ func run() int {
 		if !*check {
 			cache = newPageCache(cacheRoot)
 		}
-		pages, drift, err = crawlStage(ctx, &http.Client{Timeout: *timeout}, *workers, old, *format, cache)
+		var transport http.RoundTripper
+		if base, ok := http.DefaultTransport.(*http.Transport); ok {
+			cloned := base.Clone()
+			cloned.MaxIdleConnsPerHost = max(8, *workers)
+			transport = cloned
+		}
+		httpClient := &http.Client{Timeout: *timeout, Transport: transport}
+		pages, drift, err = crawlStage(ctx, httpClient, *workers, old, *format, cache)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "docsync:", err)
 			return exitError
 		}
-		if !*check {
+		if cache != nil {
 			if err := cache.Prune(); err != nil {
 				fmt.Fprintln(os.Stderr, "docsync:", err)
 				return exitError
