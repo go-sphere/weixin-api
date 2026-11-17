@@ -538,3 +538,137 @@ func TestUnsignedTokenErrorRetriedUnderAPISecurity(t *testing.T) {
 		t.Fatalf("expected a retry, got %d calls", calls)
 	}
 }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+type repeatByteReader struct {
+	b         byte
+	remaining int64
+}
+
+func (r *repeatByteReader) Read(p []byte) (int, error) {
+	if r.remaining <= 0 {
+		return 0, io.EOF
+	}
+	n := len(p)
+	if int64(n) > r.remaining {
+		n = int(r.remaining)
+	}
+	for i := range n {
+		p[i] = r.b
+	}
+	r.remaining -= int64(n)
+	return n, nil
+}
+
+func TestFetchAccessTokenRejectsNon200Status(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+		_, _ = io.WriteString(w, `{"access_token":"SHOULD_NOT_ACCEPT","expires_in":7200}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	c := NewClient(CredentialsOf(Credentials{AppID: "a", AppSecret: "s"}), ClientOptions{
+		BaseURL: srv.URL, HTTPClient: srv.Client(),
+	})
+	if _, err := c.GetAccessToken(t.Context(), true); err == nil {
+		t.Fatal("expected HTTP 502 from /cgi-bin/token to return an error")
+	}
+}
+
+func TestEndpointCallRejectsNon200Status(t *testing.T) {
+	c := newTestEndpointClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+		_, _ = io.WriteString(w, `{"errcode":0}`)
+	})
+	if _, err := Call[map[string]any](c, t.Context(), http.MethodGet, "/cgi-bin/x", nil, nil, false, SignNone); err == nil {
+		t.Fatal("expected HTTP 502 to return an error")
+	}
+}
+
+func TestResponseExceedingMaxSizeErrors(t *testing.T) {
+	hc := &http.Client{
+		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     make(http.Header),
+				Body:       io.NopCloser(&repeatByteReader{b: 'a', remaining: maxResponseSize + 1}),
+				Request:    req,
+			}, nil
+		}),
+	}
+
+	c := NewClient(CredentialsOf(Credentials{AppID: "a", AppSecret: "s"}), ClientOptions{
+		BaseURL:    "https://example.invalid",
+		HTTPClient: hc,
+	})
+	if _, err := c.GetAccessToken(t.Context(), true); err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("GetAccessToken oversized response err = %v, want exceeds error", err)
+	}
+
+	ec := NewEndpointClient(EndpointConfig{
+		AppID: "a", AppSecret: "s", BaseURL: "https://example.invalid", HTTPClient: hc,
+	})
+	if _, err := Call[map[string]any](ec, t.Context(), http.MethodGet, "/cgi-bin/x", nil, nil, false, SignNone); err == nil || !strings.Contains(err.Error(), "exceeds") {
+		t.Fatalf("Call oversized response err = %v, want exceeds error", err)
+	}
+}
+
+func TestNewClientClonesTransportWithIdlePool(t *testing.T) {
+	c := NewClient(CredentialsOf(Credentials{AppID: "a", AppSecret: "s"}), ClientOptions{})
+	tr, ok := c.httpClient.Transport.(*http.Transport)
+	if !ok {
+		t.Fatalf("Transport = %T, want *http.Transport", c.httpClient.Transport)
+	}
+	if tr.MaxIdleConnsPerHost != 16 {
+		t.Errorf("MaxIdleConnsPerHost = %d, want 16", tr.MaxIdleConnsPerHost)
+	}
+	if tr == http.DefaultTransport {
+		t.Error("client transport must clone http.DefaultTransport rather than aliasing it")
+	}
+}
+
+type stripQueryModifier struct{}
+
+func (stripQueryModifier) ModifyRequest(_ RequestInfo, _ any) (*ModifiedRequest, error) {
+	return &ModifiedRequest{
+		Body:                        []byte(`{"enc":1}`),
+		StripQueryExceptAccessToken: true,
+	}, nil
+}
+
+func (stripQueryModifier) ModifyResponse(_ RequestInfo, _ http.Header, body []byte) ([]byte, bool, error) {
+	return body, false, nil
+}
+
+func TestStripQueryPreservesSignaturesWhenSigning(t *testing.T) {
+	var gotQuery url.Values
+	c := newTestEndpointClient(t, func(w http.ResponseWriter, r *http.Request) {
+		gotQuery = r.URL.Query()
+		writeJSON(w, map[string]any{"errcode": 0})
+	})
+	c.appKey = "APPKEY"
+	c.Use(stripQueryModifier{})
+
+	type signedReq struct {
+		OpenID     string `query:"openid"`
+		SessionKey string
+	}
+	if _, err := Call[map[string]any](c, t.Context(), http.MethodPost, "/xpay/test", &signedReq{
+		OpenID:     "secret-openid",
+		SessionKey: "sess-key",
+	}, nil, true, SignPaySigSession); err != nil {
+		t.Fatal(err)
+	}
+	if gotQuery.Get("access_token") != "TOKEN" {
+		t.Errorf("access_token = %q, want TOKEN", gotQuery.Get("access_token"))
+	}
+	if gotQuery.Get("pay_sig") == "" || gotQuery.Get("signature") == "" {
+		t.Errorf("expected pay_sig and signature to be kept, got %v", gotQuery)
+	}
+	if gotQuery.Has("openid") {
+		t.Errorf("expected openid to be stripped, got %v", gotQuery)
+	}
+}

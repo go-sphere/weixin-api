@@ -94,14 +94,15 @@ func NewClient(creds CredentialProvider, opts ClientOptions) *Client {
 		cache = NewMemoryCache()
 	}
 	transport := http.DefaultTransport
-	if opts.Proxy != "" {
-		if proxyURL, err := url.Parse(opts.Proxy); err == nil {
-			if base, ok := http.DefaultTransport.(*http.Transport); ok {
-				cloned := base.Clone()
+	if base, ok := http.DefaultTransport.(*http.Transport); ok {
+		cloned := base.Clone()
+		cloned.MaxIdleConnsPerHost = 16
+		if opts.Proxy != "" {
+			if proxyURL, err := url.Parse(opts.Proxy); err == nil {
 				cloned.Proxy = http.ProxyURL(proxyURL)
-				transport = cloned
 			}
 		}
+		transport = cloned
 	}
 	baseURL := opts.BaseURL
 	if baseURL == "" {
@@ -149,13 +150,31 @@ func (c *Client) WithCredentials(creds Credentials) *Client {
 	})
 }
 
+// readResponseBody reads at most maxResponseSize bytes from resp.Body and
+// verifies HTTP 200 status. Reading maxResponseSize+1 allows detecting and
+// rejecting oversized payloads instead of parsing truncated JSON.
+func readResponseBody(resp *http.Response, method, path string) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseSize+1))
+	if err != nil {
+		return nil, fmt.Errorf("wechat: read response for %s %s: %w", method, path, err)
+	}
+	if int64(len(data)) > maxResponseSize {
+		return nil, fmt.Errorf("wechat: response exceeds %d bytes for %s %s", maxResponseSize, method, path)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("wechat: unexpected HTTP status %d for %s %s", resp.StatusCode, method, path)
+	}
+	return data, nil
+}
+
 // fetchAccessToken calls the classic /cgi-bin/token endpoint and returns the raw
 // token plus its server-reported lifetime in seconds.
 func (c *Client) fetchAccessToken(ctx context.Context) (string, int, error) {
+	creds := c.Credentials()
 	query := url.Values{}
 	query.Set("grant_type", "client_credential")
-	query.Set("appid", c.AppID())
-	query.Set("secret", c.Credentials().AppSecret)
+	query.Set("appid", creds.AppID)
+	query.Set("secret", creds.AppSecret)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/cgi-bin/token?"+query.Encode(), nil)
 	if err != nil {
 		return "", 0, fmt.Errorf("wechat: build token request: %w", err)
@@ -165,9 +184,9 @@ func (c *Client) fetchAccessToken(ctx context.Context) (string, int, error) {
 		return "", 0, fmt.Errorf("wechat: fetch access token: %w", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseSize))
+	data, err := readResponseBody(resp, req.Method, req.URL.Path)
 	if err != nil {
-		return "", 0, fmt.Errorf("wechat: read token response: %w", err)
+		return "", 0, err
 	}
 	if bizErr := scanErrorBody(data); bizErr != nil {
 		return "", 0, bizErr

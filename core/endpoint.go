@@ -371,6 +371,9 @@ func (c *EndpointClient) buildRequest(ctx context.Context, token, method, path s
 	} else if modified != nil {
 		body = modified.Body
 		extraHeaders = modified.Headers
+		if modified.StripQueryExceptAccessToken {
+			stripQueryExceptAccessToken(values, sign)
+		}
 	}
 	httpReq, err := http.NewRequestWithContext(ctx, method, c.baseURL+path+"?"+values.Encode(), bytes.NewReader(body))
 	if err != nil {
@@ -385,6 +388,27 @@ func (c *EndpointClient) buildRequest(ctx context.Context, token, method, path s
 		httpReq.Header.Set(name, value)
 	}
 	return httpReq, nil
+}
+
+// stripQueryExceptAccessToken removes request parameters from values when a
+// decorator moved them into an encrypted payload, leaving only access_token
+// and any runtime-computed request signatures.
+func stripQueryExceptAccessToken(values url.Values, sign SignMode) {
+	for key := range values {
+		switch key {
+		case "access_token":
+		case "pay_sig":
+			if sign == SignNone {
+				delete(values, key)
+			}
+		case "signature":
+			if sign != SignPaySigSession {
+				delete(values, key)
+			}
+		default:
+			delete(values, key)
+		}
+	}
 }
 
 // declaredParams returns the set of documented parameter names a request struct
@@ -521,12 +545,9 @@ func (c *EndpointClient) do(ctx context.Context, httpReq *http.Request, path str
 		return nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseSize))
+	data, err := readResponseBody(resp, httpReq.Method, httpReq.URL.Path)
 	if err != nil {
 		return nil, err
-	}
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("wechat: unexpected HTTP status %d for %s %s", resp.StatusCode, httpReq.Method, httpReq.URL.Path)
 	}
 	if bizErr := scanErrorBody(data); bizErr != nil {
 		return nil, bizErr

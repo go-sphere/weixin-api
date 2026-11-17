@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -298,5 +299,126 @@ func TestUnsignedResponseIsRejectedByDefault(t *testing.T) {
 		AppID: apiSecAppID, OpenID: "o", Scene: 0, ClientIP: "127.0.0.1",
 	}); err == nil {
 		t.Fatal("an unsigned response was accepted by the default configuration")
+	}
+}
+
+// TestAPISecurityStripsQueryParams pins that when APISecurity encrypts a
+// covered endpoint, query-tagged fields and injected appid/secret are stripped
+// from the URL query string while access_token remains.
+func TestAPISecurityStripsQueryParams(t *testing.T) {
+	sec, err := core.NewAPISecurity(core.APISecurityConfig{
+		SymKey:                 apiSecSymKey,
+		SymSN:                  apiSecSymSN,
+		PrivateKey:             apiSecPrivKey,
+		PlatformCerts:          map[string]string{apiSecCertSN: apiSecCertPEM},
+		Paths:                  []string{"/wxa/business/getuserencryptkey", "/sns/jscode2session"},
+		AllowUnsignedResponses: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var queries []url.Values
+	var bodies [][]byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/cgi-bin/token" {
+			_, _ = io.WriteString(w, `{"access_token":"TOK","expires_in":7200}`)
+			return
+		}
+		queries = append(queries, r.URL.Query())
+		b, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, b)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"errcode":0}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	c := miniprogram.New(miniprogram.Config{
+		AppID: apiSecAppID, AppSecret: "SUPERSECRET", BaseURL: srv.URL,
+		Modifiers: []core.RequestModifier{sec},
+	})
+
+	if _, err := c.GetWxaBusinessGetuserencryptkey(t.Context(), &miniprogram.GetWxaBusinessGetuserencryptkeyRequest{
+		OpenID:    "secret-openid",
+		Signature: "user-sig",
+		SigMethod: "hmac_sha256",
+	}); err != nil {
+		t.Fatalf("getuserencryptkey: %v", err)
+	}
+	if _, err := c.GetSnsJscode2Session(t.Context(), &miniprogram.GetSnsJscode2SessionRequest{
+		JsCode:    "secret-jscode",
+		GrantType: "authorization_code",
+	}); err != nil {
+		t.Fatalf("jscode2session: %v", err)
+	}
+	if len(queries) != 2 || len(bodies) != 2 {
+		t.Fatalf("got %d queries, %d bodies, want 2", len(queries), len(bodies))
+	}
+
+	// Authenticated GET: only access_token remains in the URL query.
+	q0 := queries[0]
+	if q0.Get("access_token") != "TOK" {
+		t.Errorf("query[0] missing access_token: %v", q0)
+	}
+	for _, stripped := range []string{"openid", "signature", "sig_method"} {
+		if q0.Has(stripped) {
+			t.Errorf("query[0] leaked %q in URL query: %v", stripped, q0)
+		}
+	}
+
+	// Credential-injected GET: appid/secret/js_code/grant_type must all be stripped.
+	q1 := queries[1]
+	if len(q1) != 0 {
+		t.Errorf("query[1] leaked clear-text params in URL query: %v", q1)
+	}
+	for _, b := range bodies {
+		if !strings.Contains(string(b), `"authtag"`) {
+			t.Errorf("body was not encrypted: %s", b)
+		}
+	}
+}
+
+// TestAPISecurityEncryptsNilRequest pins that a covered endpoint called with a
+// nil request (both typed nil and untyped nil) still runs APISecurity to
+// encrypt the security metadata and sign the request.
+func TestAPISecurityEncryptsNilRequest(t *testing.T) {
+	var headers []http.Header
+	var bodies [][]byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/cgi-bin/token" {
+			_, _ = io.WriteString(w, `{"access_token":"TOK","expires_in":7200}`)
+			return
+		}
+		headers = append(headers, r.Header.Clone())
+		b, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, b)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"errcode":0}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	c := miniprogram.New(miniprogram.Config{
+		AppID: apiSecAppID, AppSecret: "s", BaseURL: srv.URL,
+		Modifiers: []core.RequestModifier{newAPISecurity(t)},
+	})
+
+	if _, err := c.PostWxaGetuserriskrank(t.Context(), nil); err != nil {
+		t.Fatalf("typed nil call: %v", err)
+	}
+	if _, err := core.Call[miniprogram.PostWxaGetuserriskrankResponse](
+		c.EndpointClient, t.Context(), http.MethodPost, "/wxa/getuserriskrank", nil, nil, true, core.SignNone,
+	); err != nil {
+		t.Fatalf("untyped nil call: %v", err)
+	}
+	if len(bodies) != 2 || len(headers) != 2 {
+		t.Fatalf("got %d requests, want 2", len(bodies))
+	}
+	for i := range 2 {
+		if headers[i].Get("Wechatmp-Signature") == "" || headers[i].Get("Wechatmp-AppId") != apiSecAppID {
+			t.Errorf("call %d missing security headers: %v", i, headers[i])
+		}
+		if !strings.Contains(string(bodies[i]), `"authtag"`) {
+			t.Errorf("call %d body was not encrypted: %s", i, bodies[i])
+		}
 	}
 }

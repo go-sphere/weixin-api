@@ -39,6 +39,10 @@ type ModifiedRequest struct {
 	// Headers are added to the request (a name already set by the runtime is
 	// overwritten).
 	Headers map[string]string
+	// StripQueryExceptAccessToken drops URL query parameters other than
+	// access_token (and runtime-computed pay_sig/signature when signing is
+	// active) so encrypted parameters are not leaked in the query string.
+	StripQueryExceptAccessToken bool
 }
 
 // RequestModifier decorates the outgoing request and the incoming response of an
@@ -83,7 +87,7 @@ func (c *EndpointClient) Use(mods ...RequestModifier) {
 // modifyRequest asks the installed decorators for a decorated request, returning
 // the first one that is accepted.
 func (c *EndpointClient) modifyRequest(info RequestInfo, req any) (*ModifiedRequest, error) {
-	if len(c.modifiers) == 0 || req == nil {
+	if len(c.modifiers) == 0 {
 		return nil, nil
 	}
 	for _, m := range c.modifiers {

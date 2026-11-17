@@ -24,7 +24,7 @@ func Example() {
 	mux.HandleFunc("GET /sns/jscode2session", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		fmt.Println("appid:", q.Get("appid"), "js_code:", q.Get("js_code"))
-		fmt.Fprint(w, `{"openid":"o-user","session_key":"sk"}`)
+		_, _ = fmt.Fprint(w, `{"openid":"o-user","session_key":"sk"}`)
 	})
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
@@ -55,11 +55,11 @@ func Example_accessToken() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /cgi-bin/token", func(w http.ResponseWriter, r *http.Request) {
 		tokenFetches++
-		fmt.Fprint(w, `{"access_token":"TOKEN","expires_in":7200}`)
+		_, _ = fmt.Fprint(w, `{"access_token":"TOKEN","expires_in":7200}`)
 	})
 	mux.HandleFunc("GET /cgi-bin/getcallbackip", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("access_token:", r.URL.Query().Get("access_token"))
-		fmt.Fprint(w, `{"ip_list":["127.0.0.1"]}`)
+		_, _ = fmt.Fprint(w, `{"ip_list":["127.0.0.1"]}`)
 	})
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
@@ -91,7 +91,7 @@ func Example_accessToken() {
 func Example_apiError() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /sns/jscode2session", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprint(w, `{"errcode":40029,"errmsg":"invalid code","rid":"rid-1"}`)
+		_, _ = fmt.Fprint(w, `{"errcode":40029,"errmsg":"invalid code","rid":"rid-1"}`)
 	})
 	srv := httptest.NewServer(mux)
 	defer srv.Close()

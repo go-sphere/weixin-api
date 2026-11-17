@@ -6,6 +6,7 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"crypto/sha1"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
@@ -78,7 +79,7 @@ func (c *MessageCrypto) VerifyURLSignature(signature, timestamp, nonce string) b
 	if c.token == "" {
 		return false
 	}
-	return signature == c.sign(timestamp, nonce)
+	return subtle.ConstantTimeCompare([]byte(signature), []byte(c.sign(timestamp, nonce))) == 1
 }
 
 // VerifyBodySignature checks the "msg_signature" of an encrypted push request.
@@ -91,7 +92,7 @@ func (c *MessageCrypto) VerifyBodySignature(signature, timestamp, nonce, encrypt
 	if c.token == "" {
 		return false
 	}
-	return signature == c.sign(timestamp, nonce, encrypt)
+	return subtle.ConstantTimeCompare([]byte(signature), []byte(c.sign(timestamp, nonce, encrypt))) == 1
 }
 
 // VerifySignature checks the four-argument callback signature
@@ -111,10 +112,10 @@ func (c *MessageCrypto) VerifySignature(signature, timestamp, nonce, value strin
 	if c.token == "" {
 		return false
 	}
-	if signature == c.sign(timestamp, nonce, value) {
+	if subtle.ConstantTimeCompare([]byte(signature), []byte(c.sign(timestamp, nonce, value))) == 1 {
 		return true
 	}
-	return value == "" && signature == c.sign(timestamp, nonce)
+	return value == "" && subtle.ConstantTimeCompare([]byte(signature), []byte(c.sign(timestamp, nonce))) == 1
 }
 
 // sign returns the lowercase hex sha1 of the token plus the given values,

@@ -24,7 +24,7 @@ func ExampleEndpointClient_AccessToken() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /cgi-bin/token", func(w http.ResponseWriter, r *http.Request) {
 		fetches++
-		fmt.Fprintf(w, `{"access_token":"TOKEN-%d","expires_in":7200}`, fetches)
+		_, _ = fmt.Fprintf(w, `{"access_token":"TOKEN-%d","expires_in":7200}`, fetches)
 	})
 	srv := httptest.NewServer(mux)
 	defer srv.Close()

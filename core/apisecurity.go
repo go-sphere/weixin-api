@@ -225,7 +225,11 @@ func (s *APISecurity) ModifyRequest(info RequestInfo, req any) (*ModifiedRequest
 	if err != nil {
 		return nil, err
 	}
-	return &ModifiedRequest{Body: body, Headers: headers}, nil
+	return &ModifiedRequest{
+		Body:                        body,
+		Headers:                     headers,
+		StripQueryExceptAccessToken: true,
+	}, nil
 }
 
 // ModifyResponse implements RequestModifier: for a covered endpoint it verifies
