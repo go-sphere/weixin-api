@@ -167,12 +167,15 @@ transaction guarantee, live broadcast, plugin & nearby POI, hardware/IoT,
 XPay virtual payment, CloudBase, novel/short-drama, city service and more).
 
 ```go
-client := miniprogram.NewMiniProgram(miniprogram.Config{
+client := miniprogram.New(miniprogram.Config{
 	AppID:     "wx1234567890abcdef",
 	AppSecret: "0123...",
-}, nil) // nil cache -> in-process memory cache
+}) // nil Cache -> in-process memory cache
 
-session, err := client.JsCode2Session(ctx, "wx-login-code")
+session, err := client.GetSnsJscode2Session(ctx, &miniprogram.GetSnsJscode2SessionRequest{
+	JsCode:    "wx-login-code",
+	GrantType: "authorization_code",
+})
 ```
 
 ### official
@@ -183,12 +186,12 @@ materials, QR codes & short URLs, custom menus, draft box & publishing,
 article/user/interface analysis, callback IP/quota and JS-SDK signing.
 
 ```go
-oa := official.NewOfficialAccount(official.Config{
+oa := official.New(official.Config{
 	AppID:     "wxb0000000000000",
 	AppSecret: "abcd...",
-}, nil)
+})
 
-info, err := oa.GetUserInfo(ctx, &official.GetUserInfoRequest{OpenID: "o1"})
+info, err := oa.GetCgiBinUserInfo(ctx, &official.GetCgiBinUserInfoRequest{OpenID: "o1"})
 ```
 
 ## Conventions

@@ -10,8 +10,8 @@ HTML pages ──crawl──▶ .docs-cache/ + manifest.json ──▶ determini
  (870 pages)   (network)     (gitignored / committed)      (unified doc template)        │
                                      └── LLM fallback (-llm) ──────────────────────────┘
                                                                                         │
-                                       swagger/miniprogram.swagger.{json,yaml} ◀── swagger stage
-                                       swagger/official.swagger.{json,yaml}
+                                       tools/docsync/swagger/miniprogram.swagger.{json,yaml} ◀── swagger stage
+                                       tools/docsync/swagger/official.swagger.{json,yaml}
                                                                                         │
                                           miniprogram/*.go, official/*.go      ◀── gen stage
 ```
@@ -38,7 +38,7 @@ are then iterated offline against that cache:
 | Stage | Command | Input | Output | Network |
 | --- | --- | --- | --- | --- |
 | crawl | `make docs-crawl` | the live doc site | `.docs-cache/`, `manifest.json` | yes |
-| swagger | `make docs-swagger` | `.docs-cache/` | `swagger/*.{json,yaml}` | no |
+| swagger | `make docs-swagger` | `.docs-cache/` | `tools/docsync/swagger/*.{json,yaml}` | no |
 | gen | `make docs-gen` | `.docs-cache/` | `miniprogram/`, `official/` | no |
 | all | `make docs-sync` | the live doc site | all of the above | yes |
 
@@ -83,14 +83,15 @@ IGNORE_CACHE=1 make docs-gen   # re-crawl, then regenerate the Go clients
    (`assignOperationIDs`), so LLM randomness can never change the API
    surface. Default: off.
 4. **OpenAPI emission** — one OpenAPI 3.0 document per platform
-   (`swagger/miniprogram.swagger.{json,yaml}`,
-   `swagger/official.swagger.{json,yaml}`; committed,
+   (`tools/docsync/swagger/miniprogram.swagger.{json,yaml}`,
+   `tools/docsync/swagger/official.swagger.{json,yaml}`; committed,
    `linguist-generated=true`), built with `kin-openapi` and validated against
    the spec before writing. The service and subscription trees merge into the
    official contract; an endpoint documented in both trees appears once.
 5. **Go generation** — one runnable client package per platform
    (`miniprogram/`, `official/`; committed,
-   `linguist-generated=true`): one method + request/response structs per
+   `linguist-generated=true`, built via `miniprogram.New` / `official.New`):
+   one method + request/response structs per
    operation, with the Chinese field descriptions as doc comments. Emitted
    with `dave/jennifer` (automatic import management and formatting) and
    verified with `go vet` as part of the run. Separate packages mean separate
@@ -100,8 +101,8 @@ IGNORE_CACHE=1 make docs-gen   # re-crawl, then regenerate the Go clients
    bytes ("会直接返回图片二进制内容", e.g. the mini program code APIs) are
    detected during extraction: the OpenAPI contract declares a binary 200
    response plus a default error envelope, and the generated method returns
-   `([]byte, error)` through `callBinary`, which surfaces only failures as
-   `*APIError`.
+   `([]byte, error)` through `core.CallBinary`, which surfaces only failures as
+   `*core.APIError`.
 7. **Multipart uploads** — request fields documented as `formdata` become an
    `Upload` file part: the contract declares `multipart/form-data` and the
    generated method takes `*Upload` (29 endpoints).
@@ -136,10 +137,10 @@ IGNORE_CACHE=1 make docs-gen   # re-crawl, then regenerate the Go clients
     merchant payment key differs from the app key.
 13. **Error-code documentation** — each page's "6.错误码" table becomes an
     `x-error-codes` extension on the OpenAPI operation and a package-level
-    `map[int]ErrDoc` in the generated package. `call`/`callBinary` look the
-    errcode up on failure and fill `APIError.Description`, `APIError.Solution`
-    and `APIError.Doc`, so the documented meaning of a failure is one field
-    away.
+    `map[int]core.ErrDoc` in the generated package. `core.Call`/`core.CallBinary`
+    look the errcode up on failure and fill `APIError.Description`,
+    `APIError.Solution` and `APIError.Doc`, so the documented meaning of a
+    failure is one field away.
 
 ### Naming stability
 
@@ -165,37 +166,29 @@ make docs-parity  # generated vs hand-written request parity suite
 
 ### Parity suite
 
-`tools/docsync/parity` points both the generated and the hand-written clients
-at one httptest server, feeds them identical inputs and diffs the request each
-one actually sends (method, path, query, body, content type). It covers
-callback-check, callback-IP, media download, multipart upload and the
-appid+secret login flow. It is the safety net for migrating a hand-written
-package onto its generated counterpart: path, parameter naming, auth handling
-or encoding drift fails the suite first.
+`tools/docsync/parity` points the generated `miniprogram.New` and
+`official.New` clients at an `httptest` server, feeds them representative
+inputs and compares the recorded wire request (method, path, query,
+`access_token`, body, content type) against the golden expectations in
+`tools/docsync/parity/testdata/golden.json` captured from the former hand-written
+clients.
 
-The suite has two halves:
+The suite covers:
 
-- `coverage_test.go` statically audits the whole surface — every endpoint the
-  hand-written packages call must exist in the generated package with the same
-  verb (427/430 for miniprogram, 56/59 for official). The residue lives in a
-  reviewed `knownGaps` table where each entry states why (legacy API no longer
-  documented, superseded endpoint, or a path documented in the other tree); a
-  *new* gap fails the audit.
-- `parity_test.go` compares requests on the wire for shape-family
-  representatives: callback check, callback IP, media download, multipart
-  upload, appid+secret login, query-only GET, simple JSON body, nested JSON
-  body.
-- `TestSharedCryptoAndJSSDK` pins the two capabilities that cannot be derived
-  from the HTTP documentation — message-callback crypto and the JS-SDK
-  signature — to the shared `core` runtime: a ciphertext produced by the
-  hand-written crypto must decrypt with the generated one, and both packages
-  expose the same signing algorithm.
+- `parity_test.go` (`TestGeneratedMatchesGolden`): compares requests on the wire
+  for shape-family representatives: callback check, callback IP, media download,
+  multipart upload, appid+secret login, query-only GET, simple JSON body,
+  nested JSON body.
+- `TestSharedCryptoAndJSSDK` and `TestGeneratedJSSDKConfigFlow`: pin the two
+  capabilities that cannot be derived from the HTTP documentation —
+  message-callback crypto (`NewMessageCrypto`) and the JS-SDK signature
+  (`core.JSSDKSignature`, `GetJsSDKConfig`) — to the shared `core` runtime.
 
-Recorded divergences (deliberate, not silent): empty-POST body encoding
-(hand-written sends `{}`, generated omits the body; WeChat accepts both) and
-two response shapes the docs describe incompletely (`ip_list` typed as bare
-`array`; `ip_list` on `getcallbackip` typed `string` but returned as an
-array — the latter is corrected by the `typeOverrides` table).
+Recorded divergences (deliberate, not silent): documented-required zero-value
+fields on `PostCgiBinCallbackCheckRequest` (`{"action":"","check_operator":""}`
+vs `{}`), and two response shapes the docs describe incompletely (`ip_list` on
+`getcallbackip` typed `string` but returned as an array, and `tagid_list` typed
+as bare `array`/`-` — both corrected by the `typeOverrides` table).
 
 Directly: `cd tools/docsync && go run . [-llm] [-check] [-format=json]`.
 
@@ -209,8 +202,8 @@ Directly: `cd tools/docsync && go run . [-llm] [-check] [-format=json]`.
 
 1. `make docs-check` — no drift means the clients match the current docs.
 2. On drift, `git diff tools/docsync/manifest.json` lists the pages;
-   `git diff` over `swagger/`, `miniprogram/` and `official/` shows the exact
-   contract and code consequences (new operations, changed fields, new error
-   codes).
-3. Port the changes into the hand-written packages (`miniprogram/`,
-   `official/`) or adopt the generated clients directly.
+   `git diff` over `tools/docsync/swagger/`, `miniprogram/` and `official/`
+   shows the exact contract and code consequences (new operations, changed
+   fields, new error codes).
+3. Review the diffs in `miniprogram/` and `official/` and run `make check` and
+   `make docs-parity` before committing.

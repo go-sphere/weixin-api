@@ -6,8 +6,8 @@ two most common WeChat login flows using
 
 | Flow | 说明 | Route | Library call |
 | --- | --- | --- | --- |
-| 小程序登录 | `wx.login()` code → `openid`/`session_key` | `POST /api/mp/login` | `miniprogram.MiniProgram.JsCode2Session` |
-| 公众号/服务号网页授权 | 网页 OAuth2（snsapi_base / snsapi_userinfo） | `GET /api/oa/login` → `GET /api/oa/callback` | `official.OfficialAccount` + `core.Client.GetJSON` |
+| 小程序登录 | `wx.login()` code → `openid`/`session_key` | `POST /api/mp/login` | `miniprogram.Client.GetSnsJscode2Session` |
+| 公众号/服务号网页授权 | 网页 OAuth2（snsapi_base / snsapi_userinfo） | `GET /api/oa/login` → `GET /api/oa/callback` | `official.Client.GetSnsOauth2AccessToken` + `GetSnsUserinfo` |
 
 This module is a **separate Go module inside the repository**, which is why it
 uses a `replace` directive instead of a plain import:
@@ -41,10 +41,10 @@ export PORT=8080
 go run .
 ```
 
-Both WeChat clients are created with a `nil` cache, so the library uses its
-built-in in-process memory cache for `access_token`. In a multi-instance
-deployment share one [`core.Cache`](../../core/cache.go) (e.g. Redis-backed)
-between the clients.
+Both WeChat clients are constructed with `miniprogram.New` / `official.New`
+and leave `Cache` nil, so the library uses its built-in in-process memory
+cache for `access_token`. In a multi-instance deployment share one
+[`core.Cache`](../../core/cache.go) (e.g. Redis-backed) between the clients.
 
 ## 小程序登录流程 (Mini Program)
 
@@ -55,7 +55,7 @@ sequenceDiagram
     participant W as 微信服务器
     MP->>MP: wx.login() 得到临时 code
     MP->>S: POST /api/mp/login {code}
-    S->>W: JsCode2Session(appid, secret, code)
+    S->>W: GetSnsJscode2Session(appid, secret, code)
     W-->>S: openid + session_key
     S->>S: 用 openid 建立本地会话，签发 token
     S-->>MP: {token, user}
@@ -74,8 +74,8 @@ curl localhost:8080/api/mp/me \
 ```
 
 Implementation: [mp_login.go](mp_login.go). The `session_key` returned by
-`JsCode2Session` is not returned to the client — it stays server-side and is the
-key used to decrypt user data (phone number, etc.).
+`GetSnsJscode2Session` is not returned to the client — it stays server-side and
+is the key used to decrypt user data (phone number, etc.).
 
 ## 公众号/服务号网页授权流程 (Official Account web OAuth)
 
@@ -117,12 +117,11 @@ token and account JSON instead of redirecting).
 
 Implementation: [oa_login.go](oa_login.go).
 
-> 说明：本库的 `official` 包目前还没有封装网页授权的 sns 接口，但
-> `OfficialAccount` 内嵌了 `*core.Client`，所以这里直接用提升上来的
-> [`core.Client.GetJSON`](../../core/client.go) 调用 `sns/oauth2/access_token`
-> 和 `sns/userinfo`，响应校验（HTTP 状态 + `errcode` 非零）与库内其它接口完全一致。
-> 另外 `miniprogram` 包里的 `SnsOauth2` / `GetOAuth2UserInfo` 也封装了同样的
-> 接口，可以按需使用。
+> 说明：`official.Client` 已经直接生成了网页授权的 `GetSnsOauth2AccessToken` 和
+> `GetSnsUserinfo` 方法：`GetSnsOauth2AccessToken` 会自动注入 `official.Config`
+> 中的 `appid`/`secret`，而 `GetSnsUserinfo` 直接使用请求结构体上的用户 OAuth
+> `AccessToken`（不会与账号级 `access_token` 混淆），响应校验与错误处理与其他
+> 接口完全一致。
 
 ## Linking both identities (unionid)
 
@@ -136,7 +135,7 @@ two openids as one user (see [store.go](store.go)).
 - Tokens are random values signed with a per-process HMAC secret; sessions live
   in a process-local map. Use a real database/session store in production.
 - The demo skips: encrypted payload decryption, JS-SDK config
-  (`GetJSSDKConfig`), phone-number retrieval, and real token expiry handling.
+  (`GetJsSDKConfig`), phone-number retrieval, and real token expiry handling.
 
 ## Files
 
