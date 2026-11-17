@@ -42,7 +42,7 @@ type loginResponse struct {
 // Mini program login flow (小程序登录流程):
 //
 //  1. The Mini Program calls wx.login() and posts the resulting code here.
-//  2. JsCode2Session exchanges the code for the user's openid and session_key.
+//  2. GetSnsJscode2Session exchanges the code for the user's openid and session_key.
 //  3. We mint our own session token and return it to the Mini Program; it is
 //     then sent as "Authorization: Bearer <token>" on later requests.
 //
@@ -61,7 +61,7 @@ func (a *miniProgramAPI) login(c *gin.Context) {
 		GrantType: "authorization_code",
 	})
 	if err != nil {
-		// err is a *miniprogram.APIError (or core.ErrorInvalidCredential when
+		// err is a *core.APIError (or core.ErrorInvalidCredential when
 		// the appid/secret pair is wrong); for a demo a plain 502 is enough.
 		c.JSON(http.StatusBadGateway, gin.H{"error": "code2session failed", "detail": err.Error()})
 		return
@@ -76,6 +76,10 @@ func (a *miniProgramAPI) login(c *gin.Context) {
 // me returns the account behind the bearer token, which demonstrates how the
 // Mini Program authenticates subsequent API calls.
 func (a *miniProgramAPI) me(c *gin.Context) {
-	acc, _ := currentAccount(c)
+	acc, ok := currentAccount(c)
+	if !ok || acc == nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
 	c.JSON(http.StatusOK, toAccountJSON(acc))
 }

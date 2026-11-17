@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/hex"
 	"net/http"
 	"net/url"
@@ -48,7 +49,6 @@ func newOfficialAccountAPI(cfg Config, store *Store) *officialAccountAPI {
 //     (requires the user to consent, grants profile fields).
 //   - json:  when set to 1 the authorize URL is returned as JSON instead of a
 //     redirect (handy for non-browser clients or SPA pages).
-//   - state: optional caller state, echoed back by WeChat on the callback.
 //
 // Reference: https://developers.weixin.qq.com/doc/offiaccount/OA_Web_Apps/Wechat_webpage_authorization.html
 func (a *officialAccountAPI) login(c *gin.Context) {
@@ -66,13 +66,10 @@ func (a *officialAccountAPI) login(c *gin.Context) {
 		return
 	}
 
-	// The state parameter round-trips through WeChat back to the callback; the
-	// server stores it in a cookie and verifies the match to defeat CSRF. WeChat
-	// itself does not validate it.
-	state := c.Query("state")
-	if state == "" {
-		state = randomHex(8)
-	}
+	// Always generate a fresh cryptographic random state so callers cannot
+	// fixate or inject redirect targets; the cookie is verified on callback to
+	// defeat login CSRF.
+	state := randomHex(16)
 	c.SetCookie("wx_oauth_state", state, 10*60, "/", "", false, true) // 10 minutes, HttpOnly
 
 	u, err := url.Parse(oauthEndpoint)
@@ -110,14 +107,15 @@ func (a *officialAccountAPI) callback(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "missing 'code' query parameter"})
 		return
 	}
-	// Optional CSRF check: the state echoed by WeChat must match the cookie we
-	// set in /api/oa/login.
-	if expected, err := c.Cookie("wx_oauth_state"); err == nil {
-		if actual := c.Query("state"); actual == "" || actual != expected {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "state mismatch"})
-			return
-		}
+	// Mandatory CSRF check: the state echoed by WeChat must match the cookie
+	// we set in /api/oa/login.
+	expected, err := c.Cookie("wx_oauth_state")
+	actual := c.Query("state")
+	if err != nil || expected == "" || actual == "" || subtle.ConstantTimeCompare([]byte(actual), []byte(expected)) != 1 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "missing or invalid oauth state"})
+		return
 	}
+	c.SetCookie("wx_oauth_state", "", -1, "/", "", false, true)
 
 	// Step 1: exchange the code for the user's openid.
 	//
@@ -162,16 +160,26 @@ func (a *officialAccountAPI) callback(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"token": session, "user": toAccountJSON(acc)})
 		return
 	}
-	target := c.Query("state")
-	if target == "" || !strings.HasPrefix(target, "/") {
-		target = "/"
-	}
+	target := safeRedirectTarget(c.Query("state"))
 	c.Redirect(http.StatusFound, target)
+}
+
+// safeRedirectTarget keeps redirects within local absolute paths and rejects
+// protocol-relative URLs (//host), backslashes and CR/LF header injection.
+func safeRedirectTarget(target string) string {
+	if target == "" || !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "//") || strings.ContainsAny(target, "\\\r\n") {
+		return "/"
+	}
+	return target
 }
 
 // me returns the account of the current browser session.
 func (a *officialAccountAPI) me(c *gin.Context) {
-	acc, _ := currentAccount(c)
+	acc, ok := currentAccount(c)
+	if !ok || acc == nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		return
+	}
 	c.JSON(http.StatusOK, toAccountJSON(acc))
 }
 

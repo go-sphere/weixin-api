@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -9,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"github.com/go-sphere/weixin-api/official"
 )
 
 func testRouter() *gin.Engine {
@@ -123,5 +125,99 @@ func TestStoreUpsertAndToken(t *testing.T) {
 	}
 	if _, ok := s.LookupToken("garbage"); ok {
 		t.Fatal("garbage token authenticated")
+	}
+}
+
+func TestSafeRedirectTarget(t *testing.T) {
+	cases := []struct {
+		in   string
+		want string
+	}{
+		{"//evil.com", "/"},
+		{"///evil.com", "/"},
+		{"/\\evil.com", "/"},
+		{"/ok\r\nSet-Cookie: a=b", "/"},
+		{"https://evil.com", "/"},
+		{"", "/"},
+		{"/dashboard?tab=1", "/dashboard?tab=1"},
+	}
+	for _, tc := range cases {
+		if got := safeRedirectTarget(tc.in); got != tc.want {
+			t.Errorf("safeRedirectTarget(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestOALoginIgnoresCallerState(t *testing.T) {
+	r := testRouter()
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/api/oa/login?json=1&state=//evil.com", nil)
+	r.ServeHTTP(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", w.Code)
+	}
+	var out struct {
+		AuthorizeURL string `json:"authorize_url"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	u, err := url.Parse(out.AuthorizeURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := u.Query().Get("state")
+	if state == "" || state == "//evil.com" {
+		t.Fatalf("expected fresh random state, got %q", state)
+	}
+	if got := w.Header().Get("Set-Cookie"); !strings.Contains(got, "wx_oauth_state="+state) {
+		t.Errorf("Set-Cookie = %q, missing generated state %q", got, state)
+	}
+}
+
+func TestOACallbackRequiresStateCookie(t *testing.T) {
+	r := testRouter()
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/api/oa/callback?code=abc&state=anything", nil)
+	r.ServeHTTP(w, req)
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400 when wx_oauth_state cookie is missing (body=%s)", w.Code, w.Body.String())
+	}
+}
+
+func TestOACallbackBlocksOpenRedirect(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/sns/oauth2/access_token":
+			_, _ = io.WriteString(w, `{"access_token":"UTOK","openid":"o1"}`)
+		case "/sns/userinfo":
+			_, _ = io.WriteString(w, `{"openid":"o1","nickname":"nick"}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	gin.SetMode(gin.TestMode)
+	oaAPI := &officialAccountAPI{
+		client: official.New(official.Config{
+			AppID: "wx-oa-test", AppSecret: "oa-secret", BaseURL: srv.URL,
+		}),
+		store:       NewStore(),
+		callbackURL: "https://example.com/api/oa/callback",
+		appID:       "wx-oa-test",
+	}
+	r := gin.New()
+	r.GET("/api/oa/callback", oaAPI.callback)
+
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/api/oa/callback?code=abc&state=//evil.com", nil)
+	req.Header.Set("Cookie", "wx_oauth_state=//evil.com")
+	r.ServeHTTP(w, req)
+	if w.Code != http.StatusFound {
+		t.Fatalf("status = %d, want 302 (body=%s)", w.Code, w.Body.String())
+	}
+	if loc := w.Header().Get("Location"); loc != "/" {
+		t.Fatalf("Location = %q, want /", loc)
 	}
 }
