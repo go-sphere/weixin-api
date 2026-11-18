@@ -407,17 +407,17 @@ type GetWxaGetMerchantCategoryResponse struct {
 // GetWxaGetMerchantCategoryResponseDataObject is a documented nested object.
 type GetWxaGetMerchantCategoryResponseDataObject struct {
 	// 类目信息
-	AllCategoryInfo *GetWxaGetMerchantCategoryResponseAllCategoryInfoObject `json:"all_category_info,omitempty"`
+	AllCategoryInfo *GetWxaGetMerchantCategoryResponseDataAllCategoryInfoObject `json:"all_category_info,omitempty"`
 }
 
-// GetWxaGetMerchantCategoryResponseAllCategoryInfoObject is a documented nested object.
-type GetWxaGetMerchantCategoryResponseAllCategoryInfoObject struct {
+// GetWxaGetMerchantCategoryResponseDataAllCategoryInfoObject is a documented nested object.
+type GetWxaGetMerchantCategoryResponseDataAllCategoryInfoObject struct {
 	// 类目列表
-	Categories []*GetWxaGetMerchantCategoryResponseCategoriesObject `json:"categories,omitempty"`
+	Categories []*GetWxaGetMerchantCategoryResponseDataAllCategoryInfoCategoriesObject `json:"categories,omitempty"`
 }
 
-// GetWxaGetMerchantCategoryResponseCategoriesObject is a documented nested object.
-type GetWxaGetMerchantCategoryResponseCategoriesObject struct {
+// GetWxaGetMerchantCategoryResponseDataAllCategoryInfoCategoriesObject is a documented nested object.
+type GetWxaGetMerchantCategoryResponseDataAllCategoryInfoCategoriesObject struct {
 	// 类目id
 	ID int64 `json:"id,omitzero"`
 	// 类目的级别,一级或者二级类目
@@ -577,11 +577,11 @@ type PostWxaSearchMapPoiResponse struct {
 // PostWxaSearchMapPoiResponseDataObject is a documented nested object.
 type PostWxaSearchMapPoiResponseDataObject struct {
 	// 信息数组
-	Item []*PostWxaSearchMapPoiResponseItemObject `json:"item,omitempty"`
+	Item []*PostWxaSearchMapPoiResponseDataItemObject `json:"item,omitempty"`
 }
 
-// PostWxaSearchMapPoiResponseItemObject is a documented nested object.
-type PostWxaSearchMapPoiResponseItemObject struct {
+// PostWxaSearchMapPoiResponseDataItemObject is a documented nested object.
+type PostWxaSearchMapPoiResponseDataItemObject struct {
 	// 门店名称
 	BranchName string `json:"branch_name,omitempty"`
 	// 地址描述

@@ -61,16 +61,11 @@ func buildSwagger(ctx context.Context, title string, ops []*Operation) (jsonDoc,
 		doc.Paths.Set(op.Path, item)
 
 		doc.Components.Schemas[op.ID+"Request"] = &openapi3.SchemaRef{
-			Value: objectSchema(op.Body),
+			Value: objectSchema(requestBodyFields(op)),
 		}
 		if !op.BinaryResponse {
 			doc.Components.Schemas[op.ID+"Response"] = &openapi3.SchemaRef{
 				Value: objectSchema(op.Response),
-			}
-		}
-		if op.Upload != nil {
-			doc.Components.Schemas[op.ID+"Request"] = &openapi3.SchemaRef{
-				Value: objectSchema(op.Body),
 			}
 		}
 	}
@@ -217,6 +212,7 @@ func renderOperation(op *Operation) *openapi3.Operation {
 		})
 	}
 	sortParameters(o.Parameters)
+	body := requestBodyFields(op)
 	switch {
 	case op.Upload != nil:
 		// multipart/form-data: the file part plus any additional form fields
@@ -227,8 +223,8 @@ func renderOperation(op *Operation) *openapi3.Operation {
 				Description: op.Upload.Desc,
 			}},
 		}
-		for _, f := range op.Body {
-			props[f.Name] = &openapi3.SchemaRef{Value: fieldSchema(f)}
+		for _, fl := range body {
+			props[fl.Name] = &openapi3.SchemaRef{Value: fieldSchema(fl)}
 		}
 		o.RequestBody = &openapi3.RequestBodyRef{
 			Value: &openapi3.RequestBody{
@@ -244,7 +240,7 @@ func renderOperation(op *Operation) *openapi3.Operation {
 				},
 			},
 		}
-	case len(op.Body) > 0:
+	case len(body) > 0:
 		o.RequestBody = &openapi3.RequestBodyRef{
 			Value: &openapi3.RequestBody{
 				Description: "请求体",
@@ -259,6 +255,19 @@ func renderOperation(op *Operation) *openapi3.Operation {
 	}
 
 	return o
+}
+
+// requestBodyFields returns op.Body excluding client-owned credentials so
+// generated request schemas never expose app access_token or pay_sig.
+func requestBodyFields(op *Operation) []Field {
+	out := make([]Field, 0, len(op.Body))
+	for _, fl := range op.Body {
+		if clientOwnedParams(op, fl.Name) {
+			continue
+		}
+		out = append(out, fl)
+	}
+	return out
 }
 
 func schemaRef(name string) *openapi3.SchemaRef {

@@ -167,11 +167,11 @@ type PostWxaBusinessGetuserphonenumberResponsePhoneInfoObject struct {
 	// 区号
 	CountryCode string `json:"countryCode,omitempty"`
 	// 数据水印
-	Watermark *PostWxaBusinessGetuserphonenumberResponseWatermarkObject `json:"watermark,omitempty"`
+	Watermark *PostWxaBusinessGetuserphonenumberResponsePhoneInfoWatermarkObject `json:"watermark,omitempty"`
 }
 
-// PostWxaBusinessGetuserphonenumberResponseWatermarkObject is a documented nested object.
-type PostWxaBusinessGetuserphonenumberResponseWatermarkObject struct {
+// PostWxaBusinessGetuserphonenumberResponsePhoneInfoWatermarkObject is a documented nested object.
+type PostWxaBusinessGetuserphonenumberResponsePhoneInfoWatermarkObject struct {
 	// 用户获取手机号操作的时间戳
 	Timestamp int64 `json:"timestamp,omitzero"`
 	// 小程序appid

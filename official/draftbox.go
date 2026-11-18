@@ -321,33 +321,33 @@ type PostCgiBinDraftUpdateRequestArticlesObject struct {
 	// 是否粉丝才可评论,0所有人可评论(默认),1粉丝才可评论
 	OnlyFansCanComment int64 `json:"only_fans_can_comment,omitzero"`
 	// 图片消息里的图片相关信息,图片数量最多为20张,首张图片即为封面图
-	ImageInfo *PostCgiBinDraftUpdateRequestImageInfoObject `json:"image_info"`
+	ImageInfo *PostCgiBinDraftUpdateRequestArticlesImageInfoObject `json:"image_info"`
 	// 封面信息,图文消息(news)和图片消息(newspic)均适用
-	CoverInfo *PostCgiBinDraftUpdateRequestCoverInfoObject `json:"cover_info,omitempty"`
+	CoverInfo *PostCgiBinDraftUpdateRequestArticlesCoverInfoObject `json:"cover_info,omitempty"`
 	// 商品信息
-	ProductInfo *PostCgiBinDraftUpdateRequestProductInfoObject `json:"product_info,omitempty"`
+	ProductInfo *PostCgiBinDraftUpdateRequestArticlesProductInfoObject `json:"product_info,omitempty"`
 }
 
-// PostCgiBinDraftUpdateRequestImageInfoObject is a documented nested object.
-type PostCgiBinDraftUpdateRequestImageInfoObject struct {
+// PostCgiBinDraftUpdateRequestArticlesImageInfoObject is a documented nested object.
+type PostCgiBinDraftUpdateRequestArticlesImageInfoObject struct {
 	// 图片列表
-	ImageList []*PostCgiBinDraftUpdateRequestImageListObject `json:"image_list"`
+	ImageList []*PostCgiBinDraftUpdateRequestArticlesImageInfoImageListObject `json:"image_list"`
 }
 
-// PostCgiBinDraftUpdateRequestImageListObject is a documented nested object.
-type PostCgiBinDraftUpdateRequestImageListObject struct {
+// PostCgiBinDraftUpdateRequestArticlesImageInfoImageListObject is a documented nested object.
+type PostCgiBinDraftUpdateRequestArticlesImageInfoImageListObject struct {
 	// 图片消息里的图片素材id(必须是永久MediaID)
 	ImageMediaID string `json:"image_media_id"`
 }
 
-// PostCgiBinDraftUpdateRequestCoverInfoObject is a documented nested object.
-type PostCgiBinDraftUpdateRequestCoverInfoObject struct {
+// PostCgiBinDraftUpdateRequestArticlesCoverInfoObject is a documented nested object.
+type PostCgiBinDraftUpdateRequestArticlesCoverInfoObject struct {
 	// 封面裁剪信息。以图片左上角(0,0)、右下角(1,1)建立平面坐标系,裁剪区域左上角坐标填入 x1、y1,右下角坐标填入 x2、y2
-	CropPercentList []*PostCgiBinDraftUpdateRequestCropPercentListObject `json:"crop_percent_list,omitempty"`
+	CropPercentList []*PostCgiBinDraftUpdateRequestArticlesCoverInfoCropPercentListObject `json:"crop_percent_list,omitempty"`
 }
 
-// PostCgiBinDraftUpdateRequestCropPercentListObject is a documented nested object.
-type PostCgiBinDraftUpdateRequestCropPercentListObject struct {
+// PostCgiBinDraftUpdateRequestArticlesCoverInfoCropPercentListObject is a documented nested object.
+type PostCgiBinDraftUpdateRequestArticlesCoverInfoCropPercentListObject struct {
 	// 裁剪比例。图文消息(news)仅支持"2.35_1""1_1";图片消息(newspic)支持"1_1""16_9""2.35_1"
 	Ratio string `json:"ratio,omitempty"`
 	// 裁剪区域左上角的横坐标
@@ -360,14 +360,14 @@ type PostCgiBinDraftUpdateRequestCropPercentListObject struct {
 	Y2 string `json:"y2,omitempty"`
 }
 
-// PostCgiBinDraftUpdateRequestProductInfoObject is a documented nested object.
-type PostCgiBinDraftUpdateRequestProductInfoObject struct {
+// PostCgiBinDraftUpdateRequestArticlesProductInfoObject is a documented nested object.
+type PostCgiBinDraftUpdateRequestArticlesProductInfoObject struct {
 	// 文末插入商品相关信息
-	FooterProductInfo *PostCgiBinDraftUpdateRequestFooterProductInfoObject `json:"footer_product_info,omitempty"`
+	FooterProductInfo *PostCgiBinDraftUpdateRequestArticlesProductInfoFooterProductInfoObject `json:"footer_product_info,omitempty"`
 }
 
-// PostCgiBinDraftUpdateRequestFooterProductInfoObject is a documented nested object.
-type PostCgiBinDraftUpdateRequestFooterProductInfoObject struct {
+// PostCgiBinDraftUpdateRequestArticlesProductInfoFooterProductInfoObject is a documented nested object.
+type PostCgiBinDraftUpdateRequestArticlesProductInfoFooterProductInfoObject struct {
 	// 商品key
 	ProductKey string `json:"product_key,omitempty"`
 }

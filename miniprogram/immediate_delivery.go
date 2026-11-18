@@ -206,7 +206,7 @@ type PostCgiBinExpressLocalBusinessOrderAddRequestCargoObject struct {
 	// 货物重量,单位为kg,精确到小数点后两位(如果小数点后位数多于两位,则四舍五入保留两位小数),范围为(0-50]
 	GoodsWeight float64 `json:"goods_weight"`
 	// 货物详情,最长不超过10240个字符
-	GoodsDetail *PostCgiBinExpressLocalBusinessOrderAddRequestGoodsDetailObject `json:"goods_detail,omitempty"`
+	GoodsDetail *PostCgiBinExpressLocalBusinessOrderAddRequestCargoGoodsDetailObject `json:"goods_detail,omitempty"`
 	// 货物取货信息,用于骑手到店取货,最长不超过100个字符
 	GoodsPickupInfo string `json:"goods_pickup_info,omitempty"`
 	// 品类一级类目
@@ -215,14 +215,14 @@ type PostCgiBinExpressLocalBusinessOrderAddRequestCargoObject struct {
 	CargoSecondClass string `json:"cargo_second_class"`
 }
 
-// PostCgiBinExpressLocalBusinessOrderAddRequestGoodsDetailObject is a documented nested object.
-type PostCgiBinExpressLocalBusinessOrderAddRequestGoodsDetailObject struct {
+// PostCgiBinExpressLocalBusinessOrderAddRequestCargoGoodsDetailObject is a documented nested object.
+type PostCgiBinExpressLocalBusinessOrderAddRequestCargoGoodsDetailObject struct {
 	// 货物列表
-	Goods []*PostCgiBinExpressLocalBusinessOrderAddRequestGoodsObject `json:"goods"`
+	Goods []*PostCgiBinExpressLocalBusinessOrderAddRequestCargoGoodsDetailGoodsObject `json:"goods"`
 }
 
-// PostCgiBinExpressLocalBusinessOrderAddRequestGoodsObject is a documented nested object.
-type PostCgiBinExpressLocalBusinessOrderAddRequestGoodsObject struct {
+// PostCgiBinExpressLocalBusinessOrderAddRequestCargoGoodsDetailGoodsObject is a documented nested object.
+type PostCgiBinExpressLocalBusinessOrderAddRequestCargoGoodsDetailGoodsObject struct {
 	// 货物数量
 	GoodCount int64 `json:"good_count"`
 	// 货品名称
@@ -722,7 +722,7 @@ type PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoObject struct {
 	// 货物重量,单位为kg,精确到小数点后两位(如果小数点后位数多于两位,则四舍五入保留两位小数),范围为(0-50]
 	GoodsWeight float64 `json:"goods_weight"`
 	// 货物详情,最长不超过10240个字符
-	GoodsDetail *PostCgiBinExpressLocalBusinessOrderPreAddRequestGoodsDetailObject `json:"goods_detail,omitempty"`
+	GoodsDetail *PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoGoodsDetailObject `json:"goods_detail,omitempty"`
 	// 货物取货信息,用于骑手到店取货,最长不超过100个字符
 	GoodsPickupInfo string `json:"goods_pickup_info,omitempty"`
 	// 品类一级类目,
@@ -731,14 +731,14 @@ type PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoObject struct {
 	CargoSecondClass string `json:"cargo_second_class"`
 }
 
-// PostCgiBinExpressLocalBusinessOrderPreAddRequestGoodsDetailObject is a documented nested object.
-type PostCgiBinExpressLocalBusinessOrderPreAddRequestGoodsDetailObject struct {
+// PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoGoodsDetailObject is a documented nested object.
+type PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoGoodsDetailObject struct {
 	// 货物列表
-	Goods []*PostCgiBinExpressLocalBusinessOrderPreAddRequestGoodsObject `json:"goods"`
+	Goods []*PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoGoodsDetailGoodsObject `json:"goods"`
 }
 
-// PostCgiBinExpressLocalBusinessOrderPreAddRequestGoodsObject is a documented nested object.
-type PostCgiBinExpressLocalBusinessOrderPreAddRequestGoodsObject struct {
+// PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoGoodsDetailGoodsObject is a documented nested object.
+type PostCgiBinExpressLocalBusinessOrderPreAddRequestCargoGoodsDetailGoodsObject struct {
 	// 货物数量
 	GoodCount int64 `json:"good_count"`
 	// 货品名称
@@ -964,7 +964,7 @@ type PostCgiBinExpressLocalBusinessOrderReaddRequestCargoObject struct {
 	// 货物重量,单位为kg,精确到小数点后两位(如果小数点后位数多于两位,则四舍五入保留两位小数),范围为(0-50]
 	GoodsWeight float64 `json:"goods_weight"`
 	// 货物详情,最长不超过10240个字符
-	GoodsDetail *PostCgiBinExpressLocalBusinessOrderReaddRequestGoodsDetailObject `json:"goods_detail,omitempty"`
+	GoodsDetail *PostCgiBinExpressLocalBusinessOrderReaddRequestCargoGoodsDetailObject `json:"goods_detail,omitempty"`
 	// 货物取货信息,用于骑手到店取货,最长不超过100个字符
 	GoodsPickupInfo string `json:"goods_pickup_info,omitempty"`
 	// 品类一级类目
@@ -973,14 +973,14 @@ type PostCgiBinExpressLocalBusinessOrderReaddRequestCargoObject struct {
 	CargoSecondClass string `json:"cargo_second_class"`
 }
 
-// PostCgiBinExpressLocalBusinessOrderReaddRequestGoodsDetailObject is a documented nested object.
-type PostCgiBinExpressLocalBusinessOrderReaddRequestGoodsDetailObject struct {
+// PostCgiBinExpressLocalBusinessOrderReaddRequestCargoGoodsDetailObject is a documented nested object.
+type PostCgiBinExpressLocalBusinessOrderReaddRequestCargoGoodsDetailObject struct {
 	// 货物列表
-	Goods []*PostCgiBinExpressLocalBusinessOrderReaddRequestGoodsObject `json:"goods"`
+	Goods []*PostCgiBinExpressLocalBusinessOrderReaddRequestCargoGoodsDetailGoodsObject `json:"goods"`
 }
 
-// PostCgiBinExpressLocalBusinessOrderReaddRequestGoodsObject is a documented nested object.
-type PostCgiBinExpressLocalBusinessOrderReaddRequestGoodsObject struct {
+// PostCgiBinExpressLocalBusinessOrderReaddRequestCargoGoodsDetailGoodsObject is a documented nested object.
+type PostCgiBinExpressLocalBusinessOrderReaddRequestCargoGoodsDetailGoodsObject struct {
 	// 货物数量
 	GoodCount int64 `json:"good_count"`
 	// 货品名称

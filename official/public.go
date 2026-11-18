@@ -135,11 +135,11 @@ type PostCgiBinFreepublishGetResponseArticleDetailObject struct {
 	// 当发布状态为0时(即成功)时,返回文章数量
 	Count int64 `json:"count,omitzero"`
 	// 当发布状态为0时(即成功)时,返回文章详情
-	Item []*PostCgiBinFreepublishGetResponseItemObject `json:"item,omitempty"`
+	Item []*PostCgiBinFreepublishGetResponseArticleDetailItemObject `json:"item,omitempty"`
 }
 
-// PostCgiBinFreepublishGetResponseItemObject is a documented nested object.
-type PostCgiBinFreepublishGetResponseItemObject struct {
+// PostCgiBinFreepublishGetResponseArticleDetailItemObject is a documented nested object.
+type PostCgiBinFreepublishGetResponseArticleDetailItemObject struct {
 	// 文章对应的编号
 	Idx int64 `json:"idx,omitzero"`
 	// 图文的永久链接

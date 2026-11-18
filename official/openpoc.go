@@ -371,47 +371,47 @@ type PostCvOcrBizlicenseResponse struct {
 // PostCvOcrBizlicenseResponseCertPositionObject is a documented nested object.
 type PostCvOcrBizlicenseResponseCertPositionObject struct {
 	// 位置信息
-	Pos *PostCvOcrBizlicenseResponsePosObject `json:"pos,omitempty"`
+	Pos *PostCvOcrBizlicenseResponseCertPositionPosObject `json:"pos,omitempty"`
 }
 
-// PostCvOcrBizlicenseResponsePosObject is a documented nested object.
-type PostCvOcrBizlicenseResponsePosObject struct {
+// PostCvOcrBizlicenseResponseCertPositionPosObject is a documented nested object.
+type PostCvOcrBizlicenseResponseCertPositionPosObject struct {
 	// 左上角位置
-	LeftTop *PostCvOcrBizlicenseResponseLeftTopObject `json:"left_top,omitempty"`
+	LeftTop *PostCvOcrBizlicenseResponseCertPositionPosLeftTopObject `json:"left_top,omitempty"`
 	// 右上角位置
-	RightTop *PostCvOcrBizlicenseResponseRightTopObject `json:"right_top,omitempty"`
+	RightTop *PostCvOcrBizlicenseResponseCertPositionPosRightTopObject `json:"right_top,omitempty"`
 	// 右下角位置
-	RightBottom *PostCvOcrBizlicenseResponseRightBottomObject `json:"right_bottom,omitempty"`
+	RightBottom *PostCvOcrBizlicenseResponseCertPositionPosRightBottomObject `json:"right_bottom,omitempty"`
 	// 左下角位置
-	LeftBottom *PostCvOcrBizlicenseResponseLeftBottomObject `json:"left_bottom,omitempty"`
+	LeftBottom *PostCvOcrBizlicenseResponseCertPositionPosLeftBottomObject `json:"left_bottom,omitempty"`
 }
 
-// PostCvOcrBizlicenseResponseLeftTopObject is a documented nested object.
-type PostCvOcrBizlicenseResponseLeftTopObject struct {
+// PostCvOcrBizlicenseResponseCertPositionPosLeftTopObject is a documented nested object.
+type PostCvOcrBizlicenseResponseCertPositionPosLeftTopObject struct {
 	// x坐标
 	X float64 `json:"x,omitzero"`
 	// y坐标
 	Y float64 `json:"y,omitzero"`
 }
 
-// PostCvOcrBizlicenseResponseRightTopObject is a documented nested object.
-type PostCvOcrBizlicenseResponseRightTopObject struct {
+// PostCvOcrBizlicenseResponseCertPositionPosRightTopObject is a documented nested object.
+type PostCvOcrBizlicenseResponseCertPositionPosRightTopObject struct {
 	// x坐标
 	X float64 `json:"x,omitzero"`
 	// y坐标
 	Y float64 `json:"y,omitzero"`
 }
 
-// PostCvOcrBizlicenseResponseRightBottomObject is a documented nested object.
-type PostCvOcrBizlicenseResponseRightBottomObject struct {
+// PostCvOcrBizlicenseResponseCertPositionPosRightBottomObject is a documented nested object.
+type PostCvOcrBizlicenseResponseCertPositionPosRightBottomObject struct {
 	// x坐标
 	X float64 `json:"x,omitzero"`
 	// y坐标
 	Y float64 `json:"y,omitzero"`
 }
 
-// PostCvOcrBizlicenseResponseLeftBottomObject is a documented nested object.
-type PostCvOcrBizlicenseResponseLeftBottomObject struct {
+// PostCvOcrBizlicenseResponseCertPositionPosLeftBottomObject is a documented nested object.
+type PostCvOcrBizlicenseResponseCertPositionPosLeftBottomObject struct {
 	// x坐标
 	X float64 `json:"x,omitzero"`
 	// y坐标
@@ -730,11 +730,11 @@ type PostCvOcrMenuResponse struct {
 // PostCvOcrMenuResponseContentObject is a documented nested object.
 type PostCvOcrMenuResponseContentObject struct {
 	// 菜单内容列表
-	MenuItems []*PostCvOcrMenuResponseMenuItemsObject `json:"menu_items,omitempty"`
+	MenuItems []*PostCvOcrMenuResponseContentMenuItemsObject `json:"menu_items,omitempty"`
 }
 
-// PostCvOcrMenuResponseMenuItemsObject is a documented nested object.
-type PostCvOcrMenuResponseMenuItemsObject struct {
+// PostCvOcrMenuResponseContentMenuItemsObject is a documented nested object.
+type PostCvOcrMenuResponseContentMenuItemsObject struct {
 	// 菜单名
 	Name string `json:"name,omitempty"`
 	// 价格

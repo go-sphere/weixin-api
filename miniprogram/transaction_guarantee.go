@@ -109,11 +109,11 @@ type GetWxaapiCommentCommentinfoGetResponse struct {
 // GetWxaapiCommentCommentinfoGetResponseInfoObject is a documented nested object.
 type GetWxaapiCommentCommentinfoGetResponseInfoObject struct {
 	// 评价
-	Content *GetWxaapiCommentCommentinfoGetResponseContentObject `json:"content,omitempty"`
+	Content *GetWxaapiCommentCommentinfoGetResponseInfoContentObject `json:"content,omitempty"`
 }
 
-// GetWxaapiCommentCommentinfoGetResponseContentObject is a documented nested object.
-type GetWxaapiCommentCommentinfoGetResponseContentObject struct {
+// GetWxaapiCommentCommentinfoGetResponseInfoContentObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentObject struct {
 	// 评价id
 	CommentID string `json:"commentId,omitempty"`
 	// 金额,单位是分
@@ -125,43 +125,43 @@ type GetWxaapiCommentCommentinfoGetResponseContentObject struct {
 	// 支付时间,单位是秒
 	PayTime string `json:"payTime,omitempty"`
 	// 商家订单信息
-	OrderInfo *GetWxaapiCommentCommentinfoGetResponseOrderInfoObject `json:"orderInfo,omitempty"`
+	OrderInfo *GetWxaapiCommentCommentinfoGetResponseInfoContentOrderInfoObject `json:"orderInfo,omitempty"`
 	// 评价商品信息
-	ProductInfo *GetWxaapiCommentCommentinfoGetResponseProductInfoObject `json:"productInfo,omitempty"`
+	ProductInfo *GetWxaapiCommentCommentinfoGetResponseInfoContentProductInfoObject `json:"productInfo,omitempty"`
 	// 微信支付交易单号,一般以420开头,是微信支付接口文档中的transaction_id
 	WxPayID string `json:"wxPayId,omitempty"`
 	// 评价用户信息
-	UserInfo *GetWxaapiCommentCommentinfoGetResponseUserInfoObject `json:"userInfo,omitempty"`
+	UserInfo *GetWxaapiCommentCommentinfoGetResponseInfoContentUserInfoObject `json:"userInfo,omitempty"`
 	// 商家小程序信息
-	BizInfo *GetWxaapiCommentCommentinfoGetResponseBizInfoObject `json:"bizInfo,omitempty"`
+	BizInfo *GetWxaapiCommentCommentinfoGetResponseInfoContentBizInfoObject `json:"bizInfo,omitempty"`
 	// 评价分数,每100分对应1星
 	Score string `json:"score,omitempty"`
 	// 评价内容
-	Content *GetWxaapiCommentCommentinfoGetResponseContentObject `json:"content,omitempty"`
+	Content *GetWxaapiCommentCommentinfoGetResponseInfoContentContentObject `json:"content,omitempty"`
 }
 
-// GetWxaapiCommentCommentinfoGetResponseOrderInfoObject is a documented nested object.
-type GetWxaapiCommentCommentinfoGetResponseOrderInfoObject struct {
+// GetWxaapiCommentCommentinfoGetResponseInfoContentOrderInfoObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentOrderInfoObject struct {
 	// 商户单号:商户系统内部订单号,只能是数字、大小写字母_-*且在同一个商户号下唯一;是微信支付接口文档中的 out_trade_no
 	BusiOrderID string `json:"busiOrderId,omitempty"`
 }
 
-// GetWxaapiCommentCommentinfoGetResponseProductInfoObject is a documented nested object.
-type GetWxaapiCommentCommentinfoGetResponseProductInfoObject struct {
+// GetWxaapiCommentCommentinfoGetResponseInfoContentProductInfoObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentProductInfoObject struct {
 	// 商品列表
-	ProductList []*GetWxaapiCommentCommentinfoGetResponseProductListObject `json:"productList,omitempty"`
+	ProductList []*GetWxaapiCommentCommentinfoGetResponseInfoContentProductInfoProductListObject `json:"productList,omitempty"`
 }
 
-// GetWxaapiCommentCommentinfoGetResponseProductListObject is a documented nested object.
-type GetWxaapiCommentCommentinfoGetResponseProductListObject struct {
+// GetWxaapiCommentCommentinfoGetResponseInfoContentProductInfoProductListObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentProductInfoProductListObject struct {
 	// 商品名
 	Name string `json:"name,omitempty"`
 	// 商品图片
 	PicURL string `json:"picUrl,omitempty"`
 }
 
-// GetWxaapiCommentCommentinfoGetResponseUserInfoObject is a documented nested object.
-type GetWxaapiCommentCommentinfoGetResponseUserInfoObject struct {
+// GetWxaapiCommentCommentinfoGetResponseInfoContentUserInfoObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentUserInfoObject struct {
 	// 评价用户openid
 	OpenID string `json:"openid,omitempty"`
 	// 评价用户的头像
@@ -170,8 +170,8 @@ type GetWxaapiCommentCommentinfoGetResponseUserInfoObject struct {
 	NickName string `json:"nickName,omitempty"`
 }
 
-// GetWxaapiCommentCommentinfoGetResponseBizInfoObject is a documented nested object.
-type GetWxaapiCommentCommentinfoGetResponseBizInfoObject struct {
+// GetWxaapiCommentCommentinfoGetResponseInfoContentBizInfoObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentBizInfoObject struct {
 	// 商家小程序的appid
 	AppID string `json:"appid,omitempty"`
 	// 商家小程序的头像
@@ -180,16 +180,38 @@ type GetWxaapiCommentCommentinfoGetResponseBizInfoObject struct {
 	NickName string `json:"nickName,omitempty"`
 }
 
+// GetWxaapiCommentCommentinfoGetResponseInfoContentContentObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentContentObject struct {
+	// 评价的媒体文件,如图片、视频
+	Media []*GetWxaapiCommentCommentinfoGetResponseInfoContentContentMediaObject `json:"media,omitempty"`
+	// 评价内容
+	Txt string `json:"txt,omitempty"`
+}
+
+// GetWxaapiCommentCommentinfoGetResponseInfoContentContentMediaObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseInfoContentContentMediaObject struct {
+	// 图片cdn
+	Img string `json:"img,omitempty"`
+	// 缩略图cdn
+	ThumbImg string `json:"thumbImg,omitempty"`
+	// 视频资源cdn(有img的时候没有video)
+	Video string `json:"video,omitempty"`
+	// 缩略图cdn(有img的时候没有videoCover)
+	VideoCover string `json:"videoCover,omitempty"`
+	// 视频时长,单位秒(有img的时候没有videoDuration)
+	VideoDuration int64 `json:"videoDuration,omitzero"`
+}
+
 // GetWxaapiCommentCommentinfoGetResponseProcessInfoObject is a documented nested object.
 type GetWxaapiCommentCommentinfoGetResponseProcessInfoObject struct {
 	// 进度的具体状态,数组类型,从数组最后往前数有updateTime的就是当前状态
-	ActionList []*GetWxaapiCommentCommentinfoGetResponseActionListObject `json:"actionList,omitempty"`
+	ActionList []*GetWxaapiCommentCommentinfoGetResponseProcessInfoActionListObject `json:"actionList,omitempty"`
 	// 评价进度对应的评价id
 	CommentID string `json:"commentId,omitempty"`
 }
 
-// GetWxaapiCommentCommentinfoGetResponseActionListObject is a documented nested object.
-type GetWxaapiCommentCommentinfoGetResponseActionListObject struct {
+// GetWxaapiCommentCommentinfoGetResponseProcessInfoActionListObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseProcessInfoActionListObject struct {
 	// 进度的类型
 	Type int64 `json:"type,omitzero"`
 	// 更新时间,processInfo.actionList里从后往前数第一个有更新时间的就是当前状态
@@ -205,7 +227,29 @@ type GetWxaapiCommentCommentinfoGetResponseOldCommentObject struct {
 	// 用户评价的打分,每100对应1分以及1颗星
 	Score int64 `json:"score,omitzero"`
 	// 评论的内容
-	Content *GetWxaapiCommentCommentinfoGetResponseContentObject `json:"content,omitempty"`
+	Content *GetWxaapiCommentCommentinfoGetResponseOldCommentContentObject `json:"content,omitempty"`
+}
+
+// GetWxaapiCommentCommentinfoGetResponseOldCommentContentObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseOldCommentContentObject struct {
+	// 评价的文本内容
+	Ext string `json:"ext,omitempty"`
+	// 评价的多媒体内容,跟上面提到的媒体结构一致
+	Media []*GetWxaapiCommentCommentinfoGetResponseOldCommentContentMediaObject `json:"media,omitempty"`
+}
+
+// GetWxaapiCommentCommentinfoGetResponseOldCommentContentMediaObject is a documented nested object.
+type GetWxaapiCommentCommentinfoGetResponseOldCommentContentMediaObject struct {
+	// 图片cdn
+	Img string `json:"img,omitempty"`
+	// 缩略图cdn
+	ThumbImg string `json:"thumbImg,omitempty"`
+	// 视频资源cdn(有img的时候没有video)
+	Video string `json:"video,omitempty"`
+	// 缩略图cdn(有img的时候没有videoCover)
+	VideoCover string `json:"videoCover,omitempty"`
+	// 视频时长,单位秒(有img的时候没有videoDuration)
+	VideoDuration int64 `json:"videoDuration,omitzero"`
 }
 
 func (c *Client) GetWxaapiCommentCommentinfoGet(ctx context.Context, req *GetWxaapiCommentCommentinfoGetRequest) (*GetWxaapiCommentCommentinfoGetResponse, error) {
@@ -615,13 +659,13 @@ type GetWxaapiCommentReplyandcommentreplylistGetResponse struct {
 // GetWxaapiCommentReplyandcommentreplylistGetResponseListObject is a documented nested object.
 type GetWxaapiCommentReplyandcommentreplylistGetResponseListObject struct {
 	// 评论
-	Reply *GetWxaapiCommentReplyandcommentreplylistGetResponseReplyObject `json:"reply,omitempty"`
+	Reply *GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyObject `json:"reply,omitempty"`
 	// 回复(评论回复第二条及之后的所有集合)
-	CommentReplyList []*GetWxaapiCommentReplyandcommentreplylistGetResponseCommentReplyListObject `json:"commentReplyList,omitempty"`
+	CommentReplyList []*GetWxaapiCommentReplyandcommentreplylistGetResponseListCommentReplyListObject `json:"commentReplyList,omitempty"`
 }
 
-// GetWxaapiCommentReplyandcommentreplylistGetResponseReplyObject is a documented nested object.
-type GetWxaapiCommentReplyandcommentreplylistGetResponseReplyObject struct {
+// GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyObject is a documented nested object.
+type GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyObject struct {
 	// 评价id
 	CommentID string `json:"commentId,omitempty"`
 	// 评论id
@@ -631,27 +675,27 @@ type GetWxaapiCommentReplyandcommentreplylistGetResponseReplyObject struct {
 	// 更新时间,单位是秒
 	UpdateTime string `json:"updateTime,omitempty"`
 	// 回复
-	ReplyContent *GetWxaapiCommentReplyandcommentreplylistGetResponseReplyContentObject `json:"replyContent,omitempty"`
+	ReplyContent *GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyReplyContentObject `json:"replyContent,omitempty"`
 	// 评论的内容
-	ReplyObject *GetWxaapiCommentReplyandcommentreplylistGetResponseReplyObjectObject `json:"replyObject,omitempty"`
+	ReplyObject *GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyReplyObjectObject `json:"replyObject,omitempty"`
 }
 
-// GetWxaapiCommentReplyandcommentreplylistGetResponseReplyContentObject is a documented nested object.
-type GetWxaapiCommentReplyandcommentreplylistGetResponseReplyContentObject struct {
+// GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyReplyContentObject is a documented nested object.
+type GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyReplyContentObject struct {
 	// 回复的内容
 	Content string `json:"content,omitempty"`
 }
 
-// GetWxaapiCommentReplyandcommentreplylistGetResponseReplyObjectObject is a documented nested object.
-type GetWxaapiCommentReplyandcommentreplylistGetResponseReplyObjectObject struct {
+// GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyReplyObjectObject is a documented nested object.
+type GetWxaapiCommentReplyandcommentreplylistGetResponseListReplyReplyObjectObject struct {
 	// 用户的昵称
 	Nickname string `json:"nickname,omitempty"`
 	// 用户的头像
 	ImgURL string `json:"imgUrl,omitempty"`
 }
 
-// GetWxaapiCommentReplyandcommentreplylistGetResponseCommentReplyListObject is a documented nested object.
-type GetWxaapiCommentReplyandcommentreplylistGetResponseCommentReplyListObject struct {
+// GetWxaapiCommentReplyandcommentreplylistGetResponseListCommentReplyListObject is a documented nested object.
+type GetWxaapiCommentReplyandcommentreplylistGetResponseListCommentReplyListObject struct {
 	// 评价id
 	CommentID string `json:"commentId,omitempty"`
 	// 回复id
@@ -907,7 +951,7 @@ type GetWxaapiMinishopComplaintorderdetailResponseComplaintOrderObject struct {
 	// 投诉单状态
 	Status int64 `json:"status,omitzero"`
 	// 投诉信息
-	CustomerMaterial *GetWxaapiMinishopComplaintorderdetailResponseCustomerMaterialObject `json:"customerMaterial,omitempty"`
+	CustomerMaterial *GetWxaapiMinishopComplaintorderdetailResponseComplaintOrderCustomerMaterialObject `json:"customerMaterial,omitempty"`
 	// 微信支付订单号
 	OrderID string `json:"orderId,omitempty"`
 	// 商家订单号
@@ -928,8 +972,8 @@ type GetWxaapiMinishopComplaintorderdetailResponseComplaintOrderObject struct {
 	AppealState int64 `json:"appealState,omitzero"`
 }
 
-// GetWxaapiMinishopComplaintorderdetailResponseCustomerMaterialObject is a documented nested object.
-type GetWxaapiMinishopComplaintorderdetailResponseCustomerMaterialObject struct {
+// GetWxaapiMinishopComplaintorderdetailResponseComplaintOrderCustomerMaterialObject is a documented nested object.
+type GetWxaapiMinishopComplaintorderdetailResponseComplaintOrderCustomerMaterialObject struct {
 	// 投诉内容
 	Content string `json:"content,omitempty"`
 	// 投诉内容图片cdn(出于安全性考虑,目前该图片url有过期时间,如需查看图片,需每次重新调用该接口获取,防止图片过期导致无法查看)

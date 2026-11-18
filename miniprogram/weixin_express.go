@@ -264,11 +264,11 @@ type PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequest struct {
 // PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestGoodsInfoObject is a documented nested object.
 type PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestGoodsInfoObject struct {
 	// 商品信息
-	DetailList []*PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestDetailListObject `json:"detail_list"`
+	DetailList []*PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestGoodsInfoDetailListObject `json:"detail_list"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestDetailListObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestDetailListObject struct {
+// PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestGoodsInfoDetailListObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgFollowWaybillRequestGoodsInfoDetailListObject struct {
 	// 商品名称
 	GoodsName string `json:"goods_name"`
 	// 商品图片url
@@ -420,17 +420,17 @@ type PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseWaybillInfoObject s
 // PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoObject is a documented nested object.
 type PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoObject struct {
 	// 商品信息
-	GoodsInfo *PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseGoodsInfoObject `json:"goods_info,omitempty"`
+	GoodsInfo *PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoGoodsInfoObject `json:"goods_info,omitempty"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseGoodsInfoObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseGoodsInfoObject struct {
+// PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoGoodsInfoObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoGoodsInfoObject struct {
 	// 商品详情
-	DetailList *PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseDetailListObject `json:"detail_list,omitempty"`
+	DetailList *PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoGoodsInfoDetailListObject `json:"detail_list,omitempty"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseDetailListObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseDetailListObject struct {
+// PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoGoodsInfoDetailListObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgQueryFollowTraceResponseShopInfoGoodsInfoDetailListObject struct {
 	// 商品名称(最大长度为utf-8编码下的60个字符)
 	GoodsName string `json:"goods_name,omitempty"`
 	// 商品图片url
@@ -516,17 +516,17 @@ type PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseWaybillInfoObject struct 
 // PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoObject is a documented nested object.
 type PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoObject struct {
 	// 商品信息
-	GoodsInfo *PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseGoodsInfoObject `json:"goods_info,omitempty"`
+	GoodsInfo *PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoGoodsInfoObject `json:"goods_info,omitempty"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseGoodsInfoObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseGoodsInfoObject struct {
+// PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoGoodsInfoObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoGoodsInfoObject struct {
 	// 商品详情
-	DetailList *PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseDetailListObject `json:"detail_list,omitempty"`
+	DetailList *PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoGoodsInfoDetailListObject `json:"detail_list,omitempty"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseDetailListObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseDetailListObject struct {
+// PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoGoodsInfoDetailListObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgQueryTraceResponseShopInfoGoodsInfoDetailListObject struct {
 	// 商品名称(最大长度为utf-8编码下的60个字符)
 	GoodsName string `json:"goods_name,omitempty"`
 	// 商品图片url
@@ -601,11 +601,11 @@ type PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequest struct {
 // PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestGoodsInfoObject is a documented nested object.
 type PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestGoodsInfoObject struct {
 	// 商品信息
-	DetailList []*PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestDetailListObject `json:"detail_list"`
+	DetailList []*PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestGoodsInfoDetailListObject `json:"detail_list"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestDetailListObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestDetailListObject struct {
+// PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestGoodsInfoDetailListObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgTraceWaybillRequestGoodsInfoDetailListObject struct {
 	// 商品名称
 	GoodsName string `json:"goods_name"`
 	// 商品图片url
@@ -671,11 +671,11 @@ type PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequest struct {
 // PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestGoodsInfoObject is a documented nested object.
 type PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestGoodsInfoObject struct {
 	// 商品信息
-	DetailList []*PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestDetailListObject `json:"detail_list"`
+	DetailList []*PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestGoodsInfoDetailListObject `json:"detail_list"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestDetailListObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestDetailListObject struct {
+// PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestGoodsInfoDetailListObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgUpdateFollowWaybillGoodsRequestGoodsInfoDetailListObject struct {
 	// 商品名称
 	GoodsName string `json:"goods_name"`
 	// 商品图片url
@@ -739,11 +739,11 @@ type PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequest struct {
 // PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestGoodsInfoObject is a documented nested object.
 type PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestGoodsInfoObject struct {
 	// 商品信息
-	DetailList []*PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestDetailListObject `json:"detail_list"`
+	DetailList []*PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestGoodsInfoDetailListObject `json:"detail_list"`
 }
 
-// PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestDetailListObject is a documented nested object.
-type PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestDetailListObject struct {
+// PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestGoodsInfoDetailListObject is a documented nested object.
+type PostCgiBinExpressDeliveryOpenMsgUpdateWaybillGoodsRequestGoodsInfoDetailListObject struct {
 	// 商品名称(最大长度为utf-8编码下的60个字符)
 	GoodsName string `json:"goods_name"`
 	// 商品图片url
@@ -1095,11 +1095,11 @@ type PostCgiBinExpressIntracityAddorderRequestCargoObject struct {
 	// 商品数量
 	CargoNum int64 `json:"cargo_num"`
 	// 物品列表,物品的图片和名称等
-	ItemList *PostCgiBinExpressIntracityAddorderRequestItemListObject `json:"item_list"`
+	ItemList *PostCgiBinExpressIntracityAddorderRequestCargoItemListObject `json:"item_list"`
 }
 
-// PostCgiBinExpressIntracityAddorderRequestItemListObject is a documented nested object.
-type PostCgiBinExpressIntracityAddorderRequestItemListObject struct {
+// PostCgiBinExpressIntracityAddorderRequestCargoItemListObject is a documented nested object.
+type PostCgiBinExpressIntracityAddorderRequestCargoItemListObject struct {
 	// 物品名称
 	ItemName string `json:"item_name"`
 	// 物品图片
@@ -1419,11 +1419,11 @@ type PostCgiBinExpressIntracityBalancequeryResponseBalanceDetailObject struct {
 	// 运力名称
 	ServiceTransName string `json:"service_trans_name,omitempty"`
 	// 充值订单详情。当前生效的充值且余额没有被消费完的充值订单详情,订单充值后,没有被消费完会自动退款。
-	OrderList *PostCgiBinExpressIntracityBalancequeryResponseOrderListObject `json:"order_list,omitempty"`
+	OrderList *PostCgiBinExpressIntracityBalancequeryResponseBalanceDetailOrderListObject `json:"order_list,omitempty"`
 }
 
-// PostCgiBinExpressIntracityBalancequeryResponseOrderListObject is a documented nested object.
-type PostCgiBinExpressIntracityBalancequeryResponseOrderListObject struct {
+// PostCgiBinExpressIntracityBalancequeryResponseBalanceDetailOrderListObject is a documented nested object.
+type PostCgiBinExpressIntracityBalancequeryResponseBalanceDetailOrderListObject struct {
 	// 充值订单号
 	PayorderID string `json:"payorder_id,omitempty"`
 	// 充值金额
@@ -1893,11 +1893,11 @@ type PostCgiBinExpressIntracityGetcityResponseSupportListObject struct {
 	// 运力ID
 	ServiceTransID string `json:"service_trans_id,omitempty"`
 	// 城市列表
-	CityList []*PostCgiBinExpressIntracityGetcityResponseCityListObject `json:"city_list,omitempty"`
+	CityList []*PostCgiBinExpressIntracityGetcityResponseSupportListCityListObject `json:"city_list,omitempty"`
 }
 
-// PostCgiBinExpressIntracityGetcityResponseCityListObject is a documented nested object.
-type PostCgiBinExpressIntracityGetcityResponseCityListObject struct {
+// PostCgiBinExpressIntracityGetcityResponseSupportListCityListObject is a documented nested object.
+type PostCgiBinExpressIntracityGetcityResponseSupportListCityListObject struct {
 	// 城市行政区域编码
 	CityCode int64 `json:"city_code,omitzero"`
 	// 城市名称
@@ -2756,11 +2756,11 @@ type PostCgiBinExpressIntracityQueryorderResponseCargoInfoObject struct {
 	// 商品数量
 	CargoNum int64 `json:"cargo_num,omitzero"`
 	// 商品详情
-	ItemList *PostCgiBinExpressIntracityQueryorderResponseItemListObject `json:"item_list,omitempty"`
+	ItemList *PostCgiBinExpressIntracityQueryorderResponseCargoInfoItemListObject `json:"item_list,omitempty"`
 }
 
-// PostCgiBinExpressIntracityQueryorderResponseItemListObject is a documented nested object.
-type PostCgiBinExpressIntracityQueryorderResponseItemListObject struct {
+// PostCgiBinExpressIntracityQueryorderResponseCargoInfoItemListObject is a documented nested object.
+type PostCgiBinExpressIntracityQueryorderResponseCargoInfoItemListObject struct {
 	// 物品名称
 	ItemName string `json:"item_name,omitempty"`
 	// 物品图片
@@ -3376,11 +3376,11 @@ type PostCgiBinExpressIntracityUpdatestoreRequestContentObject struct {
 	// 优先使用的运力ID,order_pattern = 2时必填
 	ServiceTransPrefer string `json:"service_trans_prefer,omitempty"`
 	// 门店地址信息
-	AddressInfo *PostCgiBinExpressIntracityUpdatestoreRequestAddressInfoObject `json:"address_info,omitempty"`
+	AddressInfo *PostCgiBinExpressIntracityUpdatestoreRequestContentAddressInfoObject `json:"address_info,omitempty"`
 }
 
-// PostCgiBinExpressIntracityUpdatestoreRequestAddressInfoObject is a documented nested object.
-type PostCgiBinExpressIntracityUpdatestoreRequestAddressInfoObject struct {
+// PostCgiBinExpressIntracityUpdatestoreRequestContentAddressInfoObject is a documented nested object.
+type PostCgiBinExpressIntracityUpdatestoreRequestContentAddressInfoObject struct {
 	// 省/自治区/直辖市。xxx省,xxx自治区,xxx市
 	Province string `json:"province"`
 	// 地级市。xxx市
@@ -3529,11 +3529,11 @@ type PostWxaBusinessInsuranceFreightCreateorderRequestProductInfoObject struct {
 	// 投保订单在商家小程序的path
 	OrderPath string `json:"order_path"`
 	// 投保商品list,一个元素为对象的数组
-	GoodsList []*PostWxaBusinessInsuranceFreightCreateorderRequestGoodsListObject `json:"goods_list"`
+	GoodsList []*PostWxaBusinessInsuranceFreightCreateorderRequestProductInfoGoodsListObject `json:"goods_list"`
 }
 
-// PostWxaBusinessInsuranceFreightCreateorderRequestGoodsListObject is a documented nested object.
-type PostWxaBusinessInsuranceFreightCreateorderRequestGoodsListObject struct {
+// PostWxaBusinessInsuranceFreightCreateorderRequestProductInfoGoodsListObject is a documented nested object.
+type PostWxaBusinessInsuranceFreightCreateorderRequestProductInfoGoodsListObject struct {
 	// 投保商品名称
 	Name string `json:"name"`
 	// 投保商品图片url

@@ -58,13 +58,13 @@ type PostCityserviceSendchannelmsgRequestBusinessInfoObject struct {
 	// 就医须知
 	Memo string `json:"memo,omitempty"`
 	// 医院跳转页面信息
-	RedirectPage *PostCityserviceSendchannelmsgRequestRedirectPageObject `json:"redirect_page,omitempty"`
+	RedirectPage *PostCityserviceSendchannelmsgRequestBusinessInfoRedirectPageObject `json:"redirect_page,omitempty"`
 	// 医院适老化页面的跳转信息
 	ElderRedirectPage map[string]any `json:"elder_redirect_page,omitempty"`
 }
 
-// PostCityserviceSendchannelmsgRequestRedirectPageObject is a documented nested object.
-type PostCityserviceSendchannelmsgRequestRedirectPageObject struct {
+// PostCityserviceSendchannelmsgRequestBusinessInfoRedirectPageObject is a documented nested object.
+type PostCityserviceSendchannelmsgRequestBusinessInfoRedirectPageObject struct {
 	// 页面路径类型,如果有redirect_page字段需要填,则必填page_type; 否则不用填
 	PageType string `json:"page_type,omitempty"`
 	// 网页网址,page_type为web类型时必填,url需为业务域名

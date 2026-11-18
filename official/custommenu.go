@@ -38,11 +38,11 @@ type GetCgiBinGetCurrentSelfmenuInfoResponse struct {
 // GetCgiBinGetCurrentSelfmenuInfoResponseSelfmenuInfoObject is a documented nested object.
 type GetCgiBinGetCurrentSelfmenuInfoResponseSelfmenuInfoObject struct {
 	// 菜单按钮
-	Button []*GetCgiBinGetCurrentSelfmenuInfoResponseButtonObject `json:"button,omitempty"`
+	Button []*GetCgiBinGetCurrentSelfmenuInfoResponseSelfmenuInfoButtonObject `json:"button,omitempty"`
 }
 
-// GetCgiBinGetCurrentSelfmenuInfoResponseButtonObject is a documented nested object.
-type GetCgiBinGetCurrentSelfmenuInfoResponseButtonObject struct {
+// GetCgiBinGetCurrentSelfmenuInfoResponseSelfmenuInfoButtonObject is a documented nested object.
+type GetCgiBinGetCurrentSelfmenuInfoResponseSelfmenuInfoButtonObject struct {
 	// 菜单的类型,具体参考新增 API 的描述
 	Type string `json:"type,omitempty"`
 	// 菜单名称
@@ -318,11 +318,11 @@ type GetCgiBinMenuGetResponse struct {
 // GetCgiBinMenuGetResponseMenuObject is a documented nested object.
 type GetCgiBinMenuGetResponseMenuObject struct {
 	// 一级菜单数组(1-3个)
-	Button []*GetCgiBinMenuGetResponseButtonObject `json:"button,omitempty"`
+	Button []*GetCgiBinMenuGetResponseMenuButtonObject `json:"button,omitempty"`
 }
 
-// GetCgiBinMenuGetResponseButtonObject is a documented nested object.
-type GetCgiBinMenuGetResponseButtonObject struct {
+// GetCgiBinMenuGetResponseMenuButtonObject is a documented nested object.
+type GetCgiBinMenuGetResponseMenuButtonObject struct {
 	// 菜单的响应动作类型(与 sub_button 互斥)
 	Type string `json:"type,omitempty"`
 	// 菜单标题,不超过16个字节,子菜单不超过60个字节

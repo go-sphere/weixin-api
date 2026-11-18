@@ -262,11 +262,11 @@ type PostWxaSecVodAuditdramaRequest struct {
 // PostWxaSecVodAuditdramaRequestActorListObject is a documented nested object.
 type PostWxaSecVodAuditdramaRequestActorListObject struct {
 	// 演员列表
-	Actor []*PostWxaSecVodAuditdramaRequestActorObject `json:"actor"`
+	Actor []*PostWxaSecVodAuditdramaRequestActorListActorObject `json:"actor"`
 }
 
-// PostWxaSecVodAuditdramaRequestActorObject is a documented nested object.
-type PostWxaSecVodAuditdramaRequestActorObject struct {
+// PostWxaSecVodAuditdramaRequestActorListActorObject is a documented nested object.
+type PostWxaSecVodAuditdramaRequestActorListActorObject struct {
 	// 演员姓名,格式要求:可填写30个字符,支持输入中文、英文和.
 	Name string `json:"name"`
 	// 演员照片临时material_id
@@ -2238,9 +2238,9 @@ type PostWxaSecVodGetdramaResponseDramaInfoObject struct {
 	// 广播电视节目制作经营许可证。
 	ProductionLicense string `json:"production_license,omitempty"`
 	// 审核状态。
-	AuditDetail *PostWxaSecVodGetdramaResponseAuditDetailObject `json:"audit_detail,omitempty"`
+	AuditDetail *PostWxaSecVodGetdramaResponseDramaInfoAuditDetailObject `json:"audit_detail,omitempty"`
 	// 剧集信息列表。
-	MediaList []*PostWxaSecVodGetdramaResponseMediaListObject `json:"media_list,omitempty"`
+	MediaList []*PostWxaSecVodGetdramaResponseDramaInfoMediaListObject `json:"media_list,omitempty"`
 	// 1表示审核加急,0或空为非加急审核
 	Expedited int64 `json:"expedited,omitzero"`
 	// 剧目推荐语。
@@ -2248,13 +2248,13 @@ type PostWxaSecVodGetdramaResponseDramaInfoObject struct {
 	// 推广海报。
 	PromotionPoster string `json:"promotion_poster,omitempty"`
 	// 演员信息。
-	ActorList *PostWxaSecVodGetdramaResponseActorListObject `json:"actor_list,omitempty"`
+	ActorList *PostWxaSecVodGetdramaResponseDramaInfoActorListObject `json:"actor_list,omitempty"`
 	// 剧目状态。0为正常可播;1为审核中;2为审核失败;3为平台下架
 	Status int64 `json:"status,omitzero"`
 }
 
-// PostWxaSecVodGetdramaResponseAuditDetailObject is a documented nested object.
-type PostWxaSecVodGetdramaResponseAuditDetailObject struct {
+// PostWxaSecVodGetdramaResponseDramaInfoAuditDetailObject is a documented nested object.
+type PostWxaSecVodGetdramaResponseDramaInfoAuditDetailObject struct {
 	// 0为无效值;1为审核中;2为最终失败;3为审核通过;4为驳回重填
 	Status int64 `json:"status,omitzero"`
 	// 事件通知接口才返回:0为首次提审;1为再次提审;2为替换剧集提审;3为修改剧目基本信息审核。
@@ -2265,20 +2265,20 @@ type PostWxaSecVodGetdramaResponseAuditDetailObject struct {
 	AuditTime int64 `json:"audit_time,omitzero"`
 }
 
-// PostWxaSecVodGetdramaResponseMediaListObject is a documented nested object.
-type PostWxaSecVodGetdramaResponseMediaListObject struct {
+// PostWxaSecVodGetdramaResponseDramaInfoMediaListObject is a documented nested object.
+type PostWxaSecVodGetdramaResponseDramaInfoMediaListObject struct {
 	// 媒资文件id。
 	MediaID int64 `json:"media_id,omitzero"`
 }
 
-// PostWxaSecVodGetdramaResponseActorListObject is a documented nested object.
-type PostWxaSecVodGetdramaResponseActorListObject struct {
+// PostWxaSecVodGetdramaResponseDramaInfoActorListObject is a documented nested object.
+type PostWxaSecVodGetdramaResponseDramaInfoActorListObject struct {
 	// 演员列表
-	Actor []*PostWxaSecVodGetdramaResponseActorObject `json:"actor,omitempty"`
+	Actor []*PostWxaSecVodGetdramaResponseDramaInfoActorListActorObject `json:"actor,omitempty"`
 }
 
-// PostWxaSecVodGetdramaResponseActorObject is a documented nested object.
-type PostWxaSecVodGetdramaResponseActorObject struct {
+// PostWxaSecVodGetdramaResponseDramaInfoActorListActorObject is a documented nested object.
+type PostWxaSecVodGetdramaResponseDramaInfoActorListActorObject struct {
 	// 演员姓名,格式要求:可填写30个字符,支持输入中文、英文和.
 	Name string `json:"name,omitempty"`
 	// 演员照片临时material_id
@@ -2542,11 +2542,11 @@ type PostWxaSecVodGetmediaResponseMediaInfoObject struct {
 	// hls格式临时链接
 	HlsURL string `json:"hls_url,omitempty"`
 	// 审核信息
-	AuditDetail *PostWxaSecVodGetmediaResponseAuditDetailObject `json:"audit_detail,omitempty"`
+	AuditDetail *PostWxaSecVodGetmediaResponseMediaInfoAuditDetailObject `json:"audit_detail,omitempty"`
 }
 
-// PostWxaSecVodGetmediaResponseAuditDetailObject is a documented nested object.
-type PostWxaSecVodGetmediaResponseAuditDetailObject struct {
+// PostWxaSecVodGetmediaResponseMediaInfoAuditDetailObject is a documented nested object.
+type PostWxaSecVodGetmediaResponseMediaInfoAuditDetailObject struct {
 	// 审核状态,需要注意可能存在单个剧集的状态为审核通过,但是剧目整体是未通过的情况,而能不能获取播放链接取决于剧目的审核状态
 	Status int64 `json:"status,omitzero"`
 	// 提审时间戳
@@ -3373,11 +3373,11 @@ type PostWxaSecVodModifydramabasicinfoRequest struct {
 // PostWxaSecVodModifydramabasicinfoRequestActorListObject is a documented nested object.
 type PostWxaSecVodModifydramabasicinfoRequestActorListObject struct {
 	// 演员列表
-	Actor []*PostWxaSecVodModifydramabasicinfoRequestActorObject `json:"actor"`
+	Actor []*PostWxaSecVodModifydramabasicinfoRequestActorListActorObject `json:"actor"`
 }
 
-// PostWxaSecVodModifydramabasicinfoRequestActorObject is a documented nested object.
-type PostWxaSecVodModifydramabasicinfoRequestActorObject struct {
+// PostWxaSecVodModifydramabasicinfoRequestActorListActorObject is a documented nested object.
+type PostWxaSecVodModifydramabasicinfoRequestActorListActorObject struct {
 	// 演员姓名,格式要求:可填写30个字符,支持输入中文、英文和.
 	Name string `json:"name"`
 	// 演员照片临时material_id

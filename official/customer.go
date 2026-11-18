@@ -346,11 +346,11 @@ type PostCgiBinMessageCustomSendRequestMusicObject struct {
 // PostCgiBinMessageCustomSendRequestNewsObject is a documented nested object.
 type PostCgiBinMessageCustomSendRequestNewsObject struct {
 	// 图文消息条数限制在1条以内
-	Articles []*PostCgiBinMessageCustomSendRequestArticlesObject `json:"articles"`
+	Articles []*PostCgiBinMessageCustomSendRequestNewsArticlesObject `json:"articles"`
 }
 
-// PostCgiBinMessageCustomSendRequestArticlesObject is a documented nested object.
-type PostCgiBinMessageCustomSendRequestArticlesObject struct {
+// PostCgiBinMessageCustomSendRequestNewsArticlesObject is a documented nested object.
+type PostCgiBinMessageCustomSendRequestNewsArticlesObject struct {
 	// 消息标题
 	Title string `json:"title"`
 	// 消息描述
@@ -378,13 +378,13 @@ type PostCgiBinMessageCustomSendRequestMsgmenuObject struct {
 	// 菜单描述
 	HeadContent string `json:"head_content,omitempty"`
 	// 菜单内容
-	List []*PostCgiBinMessageCustomSendRequestListObject `json:"list"`
+	List []*PostCgiBinMessageCustomSendRequestMsgmenuListObject `json:"list"`
 	// 菜单结尾
 	TailContent string `json:"tail_content,omitempty"`
 }
 
-// PostCgiBinMessageCustomSendRequestListObject is a documented nested object.
-type PostCgiBinMessageCustomSendRequestListObject struct {
+// PostCgiBinMessageCustomSendRequestMsgmenuListObject is a documented nested object.
+type PostCgiBinMessageCustomSendRequestMsgmenuListObject struct {
 	// 菜单值
 	ID string `json:"id"`
 	// 菜单项

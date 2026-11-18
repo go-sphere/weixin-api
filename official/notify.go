@@ -54,11 +54,11 @@ type GetCgiBinGetCurrentAutoreplyInfoResponseMessageDefaultAutoreplyInfoObject s
 // GetCgiBinGetCurrentAutoreplyInfoResponseKeywordAutoreplyInfoObject is a documented nested object.
 type GetCgiBinGetCurrentAutoreplyInfoResponseKeywordAutoreplyInfoObject struct {
 	// 自动回复列表
-	List []*GetCgiBinGetCurrentAutoreplyInfoResponseListObject `json:"list,omitempty"`
+	List []*GetCgiBinGetCurrentAutoreplyInfoResponseKeywordAutoreplyInfoListObject `json:"list,omitempty"`
 }
 
-// GetCgiBinGetCurrentAutoreplyInfoResponseListObject is a documented nested object.
-type GetCgiBinGetCurrentAutoreplyInfoResponseListObject struct {
+// GetCgiBinGetCurrentAutoreplyInfoResponseKeywordAutoreplyInfoListObject is a documented nested object.
+type GetCgiBinGetCurrentAutoreplyInfoResponseKeywordAutoreplyInfoListObject struct {
 	// 规则名称
 	RuleName string `json:"rule_name,omitempty"`
 	// 创建时间
@@ -357,11 +357,11 @@ type PostCgiBinMessageMassPreviewRequestWxcardObject struct {
 	// 卡券ID
 	CardID string `json:"card_id,omitempty"`
 	// 卡券属性
-	CardExt *PostCgiBinMessageMassPreviewRequestCardExtObject `json:"card_ext,omitempty"`
+	CardExt *PostCgiBinMessageMassPreviewRequestWxcardCardExtObject `json:"card_ext,omitempty"`
 }
 
-// PostCgiBinMessageMassPreviewRequestCardExtObject is a documented nested object.
-type PostCgiBinMessageMassPreviewRequestCardExtObject struct {
+// PostCgiBinMessageMassPreviewRequestWxcardCardExtObject is a documented nested object.
+type PostCgiBinMessageMassPreviewRequestWxcardCardExtObject struct {
 	// 卡券code
 	Code string `json:"code,omitempty"`
 	// 用户openid
@@ -1167,11 +1167,11 @@ type PostCgiBinMessageTemplateSubscribeRequestMiniprogramObject struct {
 // PostCgiBinMessageTemplateSubscribeRequestDataObject is a documented nested object.
 type PostCgiBinMessageTemplateSubscribeRequestDataObject struct {
 	// 内容信息
-	Content *PostCgiBinMessageTemplateSubscribeRequestContentObject `json:"content,omitempty"`
+	Content *PostCgiBinMessageTemplateSubscribeRequestDataContentObject `json:"content,omitempty"`
 }
 
-// PostCgiBinMessageTemplateSubscribeRequestContentObject is a documented nested object.
-type PostCgiBinMessageTemplateSubscribeRequestContentObject struct {
+// PostCgiBinMessageTemplateSubscribeRequestDataContentObject is a documented nested object.
+type PostCgiBinMessageTemplateSubscribeRequestDataContentObject struct {
 	// 消息文本(200字内)
 	Value string `json:"value,omitempty"`
 	// 字体颜色

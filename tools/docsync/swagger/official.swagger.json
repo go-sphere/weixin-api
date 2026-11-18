@@ -188,14 +188,14 @@
                     "keyword_list_info": {
                       "description": "匹配的关键词列表",
                       "items": {
-                        "type": "string"
+                        "type": "object"
                       },
                       "type": "array"
                     },
                     "reply_list_info": {
                       "description": "回复列表",
                       "items": {
-                        "type": "string"
+                        "type": "object"
                       },
                       "type": "array"
                     },
@@ -346,7 +346,7 @@
                 "button": {
                   "description": "一级菜单数组(1-3个)",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -393,7 +393,7 @@
                     "sub_button": {
                       "description": "二级菜单结构体数组",
                       "items": {
-                        "type": "string"
+                        "type": "object"
                       },
                       "type": "array"
                     },
@@ -649,7 +649,8 @@
           "tagid_list": {
             "description": "用户被打上的标签ID列表",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           },
@@ -880,7 +881,8 @@
                 "cidx": {
                   "description": "下属地区所有id,可通过此id获取下属地区",
                   "items": {
-                    "type": "string"
+                    "format": "int64",
+                    "type": "integer"
                   },
                   "type": "array"
                 },
@@ -1164,7 +1166,7 @@
                 "keywordEnumValueList": {
                   "description": "枚举参数值范围",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -1784,7 +1786,7 @@
           "item_list": {
             "description": "发票列表",
             "items": {
-              "type": "string"
+              "type": "object"
             },
             "type": "array"
           }
@@ -3667,7 +3669,8 @@
           "fail_idx": {
             "description": "失败文章编号",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           },
@@ -4142,7 +4145,7 @@
                 "sub_button": {
                   "description": "二级菜单结构体数组",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -4234,7 +4237,7 @@
                 "sub_button": {
                   "description": "二级菜单结构体数组",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -4345,7 +4348,7 @@
                 "sub_button": {
                   "description": "二级菜单结构体数组",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -5929,7 +5932,8 @@
           "tagid_list": {
             "description": "用户的标签列表",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           }
@@ -6344,7 +6348,8 @@
                 "tagid_list": {
                   "description": "用户被打上的标签ID列表",
                   "items": {
-                    "type": "string"
+                    "format": "int64",
+                    "type": "integer"
                   },
                   "type": "array"
                 },
@@ -8029,7 +8034,7 @@
                 "detail_list": {
                   "description": "每篇文章的详细数据",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -10875,7 +10880,7 @@
                 "photo_list": {
                   "description": "门店图片列表",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -11189,7 +11194,8 @@
           "kidList": {
             "description": "开发者自行组合好的模板关键词列表,关键词顺序可以自由搭配(例如 [3,5,4] 或 [4,5,3]),最多支持5个,最少2个关键词组合",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           },
@@ -14454,6 +14460,28 @@
       "post": {
         "description": "Doc: https://developers.weixin.qq.com/doc/service/api/material/permanent/api_getmaterial.html",
         "operationId": "PostCgiBinMaterialGetMaterial",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostCgiBinMaterialGetMaterialRequest"
+              }
+            }
+          },
+          "description": "请求体",
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -14501,6 +14529,17 @@
       "get": {
         "description": "Doc: https://developers.weixin.qq.com/doc/service/api/material/permanent/api_getmaterialcount.html",
         "operationId": "GetCgiBinMaterialGetMaterialcount",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -14543,6 +14582,26 @@
       "get": {
         "description": "Doc: https://developers.weixin.qq.com/doc/service/api/material/temporary/api_getmedia.html",
         "operationId": "GetCgiBinMediaGet",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "媒体文件ID",
+            "in": "query",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -14590,6 +14649,26 @@
       "get": {
         "description": "Doc: https://developers.weixin.qq.com/doc/service/api/material/temporary/api_gethdvoice.html",
         "operationId": "GetCgiBinMediaGetJssdk",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "uploadVoice接口返回的serverID",
+            "in": "query",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

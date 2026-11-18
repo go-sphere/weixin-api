@@ -247,11 +247,11 @@ type PostCgiBinMessageWxopenUpdatablemsgSendRequest struct {
 // PostCgiBinMessageWxopenUpdatablemsgSendRequestTemplateInfoObject is a documented nested object.
 type PostCgiBinMessageWxopenUpdatablemsgSendRequestTemplateInfoObject struct {
 	// 模板中需要修改的参数
-	ParameterList []*PostCgiBinMessageWxopenUpdatablemsgSendRequestParameterListObject `json:"parameter_list"`
+	ParameterList []*PostCgiBinMessageWxopenUpdatablemsgSendRequestTemplateInfoParameterListObject `json:"parameter_list"`
 }
 
-// PostCgiBinMessageWxopenUpdatablemsgSendRequestParameterListObject is a documented nested object.
-type PostCgiBinMessageWxopenUpdatablemsgSendRequestParameterListObject struct {
+// PostCgiBinMessageWxopenUpdatablemsgSendRequestTemplateInfoParameterListObject is a documented nested object.
+type PostCgiBinMessageWxopenUpdatablemsgSendRequestTemplateInfoParameterListObject struct {
 	// 要修改的参数名,见下文其他说明
 	Name string `json:"name"`
 	// 修改后的参数值

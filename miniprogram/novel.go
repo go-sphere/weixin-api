@@ -2453,7 +2453,7 @@ type PostWxaBookGetchapterResponseChapterObject struct {
 	// 创建时间戳
 	CreateTime int64 `json:"create_time,omitzero"`
 	// 审核信息
-	AuditInfo *PostWxaBookGetchapterResponseAuditInfoObject `json:"audit_info,omitempty"`
+	AuditInfo *PostWxaBookGetchapterResponseChapterAuditInfoObject `json:"audit_info,omitempty"`
 	// 所属分卷下标,-1 表示不属于任何分卷
 	VolumeIndex int64 `json:"volume_index,omitzero"`
 	// 提供方章节主键
@@ -2466,8 +2466,8 @@ type PostWxaBookGetchapterResponseChapterObject struct {
 	BanStatus int64 `json:"ban_status,omitzero"`
 }
 
-// PostWxaBookGetchapterResponseAuditInfoObject is a documented nested object.
-type PostWxaBookGetchapterResponseAuditInfoObject struct {
+// PostWxaBookGetchapterResponseChapterAuditInfoObject is a documented nested object.
+type PostWxaBookGetchapterResponseChapterAuditInfoObject struct {
 	// 0:未提审,1:审核中,2:审核不通过,3:审核通过
 	AuditStatus int64 `json:"audit_status,omitzero"`
 	// 提审时间戳
@@ -4504,11 +4504,11 @@ type PostWxaBusinessNovelreaderGetpreviewsettingResponseSettingObject struct {
 	// 默认预览字数
 	DefaultWords int64 `json:"default_words,omitzero"`
 	// chapter_setting
-	ChapterSetting []*PostWxaBusinessNovelreaderGetpreviewsettingResponseChapterSettingObject `json:"chapter_setting,omitempty"`
+	ChapterSetting []*PostWxaBusinessNovelreaderGetpreviewsettingResponseSettingChapterSettingObject `json:"chapter_setting,omitempty"`
 }
 
-// PostWxaBusinessNovelreaderGetpreviewsettingResponseChapterSettingObject is a documented nested object.
-type PostWxaBusinessNovelreaderGetpreviewsettingResponseChapterSettingObject struct {
+// PostWxaBusinessNovelreaderGetpreviewsettingResponseSettingChapterSettingObject is a documented nested object.
+type PostWxaBusinessNovelreaderGetpreviewsettingResponseSettingChapterSettingObject struct {
 	// 章节索引,从 0 开始,未设置的章节将使用 default_words 作为预览字数
 	ChapterIndex int64 `json:"chapter_index,omitzero"`
 	// 章节字数

@@ -435,6 +435,9 @@ func writeStruct(f *File, name string, op *Operation) {
 			writeField(f, g, fl, used, fieldTag("query", fl, fl.Required), name)
 		}
 		for _, fl := range op.Body {
+			if clientOwnedParams(op, fl.Name) {
+				continue // supplied by the runtime, not by the caller
+			}
 			writeField(f, g, fl, used, fieldTag("json", fl, fl.Required), name)
 		}
 	})

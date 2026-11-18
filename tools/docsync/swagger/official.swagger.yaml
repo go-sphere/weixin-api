@@ -138,12 +138,12 @@ components:
                   keyword_list_info:
                     description: 匹配的关键词列表
                     items:
-                      type: string
+                      type: object
                     type: array
                   reply_list_info:
                     description: 回复列表
                     items:
-                      type: string
+                      type: object
                     type: array
                   reply_mode:
                     description: 回复模式,reply_all代表全部回复,random_one代表随机回复其中一条
@@ -257,7 +257,7 @@ components:
               button:
                 description: 一级菜单数组(1-3个)
                 items:
-                  type: string
+                  type: object
                 type: array
               matchrule:
                 description: 菜单匹配规则(至少一个非空字段)
@@ -292,7 +292,7 @@ components:
                   sub_button:
                     description: 二级菜单结构体数组
                     items:
-                      type: string
+                      type: object
                     type: array
                   type:
                     description: 菜单的响应动作类型(与 sub_button 互斥)
@@ -477,7 +477,8 @@ components:
         tagid_list:
           description: 用户被打上的标签ID列表
           items:
-            type: string
+            format: int64
+            type: integer
           type: array
         unionid:
           description: 只有在用户将公众号绑定到微信开放平台账号后,才会出现该字段。
@@ -643,7 +644,8 @@ components:
               cidx:
                 description: 下属地区所有id,可通过此id获取下属地区
                 items:
-                  type: string
+                  format: int64
+                  type: integer
                 type: array
               fullname:
                 description: 省市区完整名称
@@ -849,7 +851,7 @@ components:
               keywordEnumValueList:
                 description: 枚举参数值范围
                 items:
-                  type: string
+                  type: object
                 type: array
               priTmplId:
                 description: 添加至帐号下的模板 id,发送小程序订阅消息时所需
@@ -1304,7 +1306,7 @@ components:
         item_list:
           description: 发票列表
           items:
-            type: string
+            type: object
           type: array
       required:
       - item_list
@@ -2686,7 +2688,8 @@ components:
         fail_idx:
           description: 失败文章编号
           items:
-            type: string
+            format: int64
+            type: integer
           type: array
         publish_id:
           description: 发布任务id
@@ -3029,7 +3032,7 @@ components:
               sub_button:
                 description: 二级菜单结构体数组
                 items:
-                  type: string
+                  type: object
                 type: array
               type:
                 description: 菜单的响应动作类型(与 sub_button 互斥)
@@ -3095,7 +3098,7 @@ components:
               sub_button:
                 description: 二级菜单结构体数组
                 items:
-                  type: string
+                  type: object
                 type: array
               type:
                 description: 菜单的响应动作类型(与 sub_button 互斥)
@@ -3173,7 +3176,7 @@ components:
               sub_button:
                 description: 二级菜单结构体数组
                 items:
-                  type: string
+                  type: object
                 type: array
               type:
                 description: 菜单的响应动作类型(与 sub_button 互斥)
@@ -4325,7 +4328,8 @@ components:
         tagid_list:
           description: 用户的标签列表
           items:
-            type: string
+            format: int64
+            type: integer
           type: array
       type: object
     PostCgiBinTagsMembersBatchblacklistRequest:
@@ -4627,7 +4631,8 @@ components:
               tagid_list:
                 description: 用户被打上的标签ID列表
                 items:
-                  type: string
+                  format: int64
+                  type: integer
                 type: array
               unionid:
                 description: '只有在用户将公众号绑定到微信开放平台帐号后,才会出现该字段。详见: 获取用户个人信息(UnionID 机制)'
@@ -5868,7 +5873,7 @@ components:
               detail_list:
                 description: 每篇文章的详细数据
                 items:
-                  type: string
+                  type: object
                 type: array
               msgid:
                 description: 请注意:这里的msgid实际上是由msg_data_id(消息数据id,这也就是群发/发布接口调用后返回的msg_data_id)和index(消息次序索引)组成,
@@ -7986,7 +7991,7 @@ components:
               photo_list:
                 description: 门店图片列表
                 items:
-                  type: string
+                  type: object
                 type: array
               poi_id:
                 description: 门店id
@@ -8215,7 +8220,8 @@ components:
         kidList:
           description: 开发者自行组合好的模板关键词列表,关键词顺序可以自由搭配(例如 [3,5,4] 或 [4,5,3]),最多支持5个,最少2个关键词组合
           items:
-            type: string
+            format: int64
+            type: integer
           type: array
         sceneDesc:
           description: 服务场景描述,15个字以内
@@ -10235,6 +10241,20 @@ paths:
     post:
       description: 'Doc: https://developers.weixin.qq.com/doc/service/api/material/permanent/api_getmaterial.html'
       operationId: PostCgiBinMaterialGetMaterial
+      parameters:
+      - description: 接口调用凭证,可使用 access_token 、 authorizer_access_token
+        in: query
+        name: access_token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCgiBinMaterialGetMaterialRequest'
+        description: 请求体
+        required: true
       responses:
         "200":
           content:
@@ -10265,6 +10285,13 @@ paths:
     get:
       description: 'Doc: https://developers.weixin.qq.com/doc/service/api/material/permanent/api_getmaterialcount.html'
       operationId: GetCgiBinMaterialGetMaterialcount
+      parameters:
+      - description: 接口调用凭证,可使用 access_token 、 authorizer_access_token
+        in: query
+        name: access_token
+        required: true
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -10292,6 +10319,19 @@ paths:
     get:
       description: 'Doc: https://developers.weixin.qq.com/doc/service/api/material/temporary/api_getmedia.html'
       operationId: GetCgiBinMediaGet
+      parameters:
+      - description: 接口调用凭证,可使用 access_token 、 authorizer_access_token
+        in: query
+        name: access_token
+        required: true
+        schema:
+          type: string
+      - description: 媒体文件ID
+        in: query
+        name: media_id
+        required: true
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -10322,6 +10362,19 @@ paths:
     get:
       description: 'Doc: https://developers.weixin.qq.com/doc/service/api/material/temporary/api_gethdvoice.html'
       operationId: GetCgiBinMediaGetJssdk
+      parameters:
+      - description: 接口调用凭证,可使用 access_token 、 authorizer_access_token
+        in: query
+        name: access_token
+        required: true
+        schema:
+          type: string
+      - description: uploadVoice接口返回的serverID
+        in: query
+        name: media_id
+        required: true
+        schema:
+          type: string
       responses:
         "200":
           content:

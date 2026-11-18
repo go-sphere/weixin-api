@@ -304,19 +304,19 @@ type PostCgiBinExpressBusinessOrderAddRequestCargoObject struct {
 	// 包裹数量, 默认为1
 	Count int64 `json:"count"`
 	// 货物总重量,比如1.2,单位是千克(kg)
-	Weight int64 `json:"weight"`
+	Weight float64 `json:"weight"`
 	// 货物长度,比如20.0,单位是厘米(cm)
-	SpaceX int64 `json:"space_x"`
+	SpaceX float64 `json:"space_x"`
 	// 货物宽度,比如15.0,单位是厘米(cm)
-	SpaceY int64 `json:"space_y"`
+	SpaceY float64 `json:"space_y"`
 	// 货物高度,比如10.0,单位是厘米(cm)
-	SpaceZ int64 `json:"space_z"`
+	SpaceZ float64 `json:"space_z"`
 	// 货物总重量,单位是千克(kg)
-	DetailList []*PostCgiBinExpressBusinessOrderAddRequestDetailListObject `json:"detail_list"`
+	DetailList []*PostCgiBinExpressBusinessOrderAddRequestCargoDetailListObject `json:"detail_list"`
 }
 
-// PostCgiBinExpressBusinessOrderAddRequestDetailListObject is a documented nested object.
-type PostCgiBinExpressBusinessOrderAddRequestDetailListObject struct {
+// PostCgiBinExpressBusinessOrderAddRequestCargoDetailListObject is a documented nested object.
+type PostCgiBinExpressBusinessOrderAddRequestCargoDetailListObject struct {
 	// 商品名,不超过128字节
 	Name string `json:"name"`
 	// 商品数量
@@ -334,7 +334,17 @@ type PostCgiBinExpressBusinessOrderAddRequestShopObject struct {
 	// 商品数量;shop.detail_list为空则必传。shop.detail_list非空可不传,默认取shop.detail_list的size
 	GoodsCount int64 `json:"goods_count,omitzero"`
 	// 商品详情列表,适配多商品场景,用以消息落地页展示。(新规范,新接入商家建议用此字段)
-	DetailList *PostCgiBinExpressBusinessOrderAddRequestDetailListObject `json:"detail_list,omitempty"`
+	DetailList *PostCgiBinExpressBusinessOrderAddRequestShopDetailListObject `json:"detail_list,omitempty"`
+}
+
+// PostCgiBinExpressBusinessOrderAddRequestShopDetailListObject is a documented nested object.
+type PostCgiBinExpressBusinessOrderAddRequestShopDetailListObject struct {
+	// 商品名称
+	GoodsName string `json:"goods_name"`
+	// 商品图片url
+	GoodsImgURL string `json:"goods_img_url"`
+	// 商品详情
+	GoodsDesc string `json:"goods_desc"`
 }
 
 // PostCgiBinExpressBusinessOrderAddRequestInsuredObject is a documented nested object.
@@ -799,8 +809,6 @@ func (c *Client) PostCgiBinExpressDeliveryPathUpdate(ctx context.Context, req *P
 // Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/express/express-by-provider/api_scatterupdatecomplainresult.html
 // PostCgiBinExpressDeliveryScatterUpdateComplaintResultRequest carries the documented parameters of one API call.
 type PostCgiBinExpressDeliveryScatterUpdateComplaintResultRequest struct {
-	// 接口调用凭证
-	AccessToken string `json:"access_token"`
 	// 商户侧下单事件中推送的 Token 字段
 	Token string `json:"token"`
 	// 运单 ID
@@ -1057,25 +1065,25 @@ type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomObject struct {
 	// App或H5的appid,add_source=2时必填,需和开通了物流助手的小程序绑定同一open帐号
 	WxAppID string `json:"wx_appid,omitempty"`
 	// 发件人信息
-	Sender *PostCgiBinExpressDeliveryTemplatePreviewRequestSenderObject `json:"sender"`
+	Sender *PostCgiBinExpressDeliveryTemplatePreviewRequestCustomSenderObject `json:"sender"`
 	// 收件人信息
-	Receiver *PostCgiBinExpressDeliveryTemplatePreviewRequestReceiverObject `json:"receiver"`
+	Receiver *PostCgiBinExpressDeliveryTemplatePreviewRequestCustomReceiverObject `json:"receiver"`
 	// 包裹信息,将传递给快递公司
-	Cargo *PostCgiBinExpressDeliveryTemplatePreviewRequestCargoObject `json:"cargo"`
+	Cargo *PostCgiBinExpressDeliveryTemplatePreviewRequestCustomCargoObject `json:"cargo"`
 	// 商品信息,会展示到物流服务通知和电子面单中
-	Shop *PostCgiBinExpressDeliveryTemplatePreviewRequestShopObject `json:"shop"`
+	Shop *PostCgiBinExpressDeliveryTemplatePreviewRequestCustomShopObject `json:"shop"`
 	// 保价信息
-	Insured *PostCgiBinExpressDeliveryTemplatePreviewRequestInsuredObject `json:"insured"`
+	Insured *PostCgiBinExpressDeliveryTemplatePreviewRequestCustomInsuredObject `json:"insured"`
 	// 服务类型
-	Service *PostCgiBinExpressDeliveryTemplatePreviewRequestServiceObject `json:"service"`
+	Service *PostCgiBinExpressDeliveryTemplatePreviewRequestCustomServiceObject `json:"service"`
 	// Unix 时间戳, 单位秒,顺丰必须传。 预期的上门揽件时间,0表示已事先约定取件时间;否则请传预期揽件时间戳,需大于当前时间,收件员会在预期时间附近上门。例如expect_time为"1557989929",表示希望收件员将在2019年05月16日14:58:49-15:58:49内上门取货。说明:若选择 了预期揽件时间,请不要自己打单,由上门揽件的时候打印。如果是下顺丰散单,则必传此字段,否则不会有收件员上门揽件。
 	ExpectTime int64 `json:"expect_time,omitzero"`
 	// 分单策略,【0:线下网点签约,1:总部签约结算】,不传默认线下网点签约。目前支持圆通。
 	TakeMode int64 `json:"take_mode,omitzero"`
 }
 
-// PostCgiBinExpressDeliveryTemplatePreviewRequestSenderObject is a documented nested object.
-type PostCgiBinExpressDeliveryTemplatePreviewRequestSenderObject struct {
+// PostCgiBinExpressDeliveryTemplatePreviewRequestCustomSenderObject is a documented nested object.
+type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomSenderObject struct {
 	// 发/收件人姓名,不超过64字节
 	Name string `json:"name,omitempty"`
 	// 发/收件人座机号码,若不填写则必须填写 mobile,不超过32字节
@@ -1098,8 +1106,8 @@ type PostCgiBinExpressDeliveryTemplatePreviewRequestSenderObject struct {
 	Address string `json:"address,omitempty"`
 }
 
-// PostCgiBinExpressDeliveryTemplatePreviewRequestReceiverObject is a documented nested object.
-type PostCgiBinExpressDeliveryTemplatePreviewRequestReceiverObject struct {
+// PostCgiBinExpressDeliveryTemplatePreviewRequestCustomReceiverObject is a documented nested object.
+type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomReceiverObject struct {
 	// 发/收件人姓名,不超过64字节
 	Name string `json:"name,omitempty"`
 	// 发/收件人座机号码,若不填写则必须填写 mobile,不超过32字节
@@ -1122,8 +1130,8 @@ type PostCgiBinExpressDeliveryTemplatePreviewRequestReceiverObject struct {
 	Address string `json:"address,omitempty"`
 }
 
-// PostCgiBinExpressDeliveryTemplatePreviewRequestCargoObject is a documented nested object.
-type PostCgiBinExpressDeliveryTemplatePreviewRequestCargoObject struct {
+// PostCgiBinExpressDeliveryTemplatePreviewRequestCustomCargoObject is a documented nested object.
+type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomCargoObject struct {
 	// 包裹数量, 默认为1
 	Count int64 `json:"count"`
 	// 货物总重量,比如1.2,单位是千克(kg)
@@ -1135,19 +1143,19 @@ type PostCgiBinExpressDeliveryTemplatePreviewRequestCargoObject struct {
 	// 货物高度,比如10.0,单位是厘米(cm)
 	SpaceZ int64 `json:"space_z"`
 	// 货物总重量,单位是千克(kg)
-	DetailList []*PostCgiBinExpressDeliveryTemplatePreviewRequestDetailListObject `json:"detail_list"`
+	DetailList []*PostCgiBinExpressDeliveryTemplatePreviewRequestCustomCargoDetailListObject `json:"detail_list"`
 }
 
-// PostCgiBinExpressDeliveryTemplatePreviewRequestDetailListObject is a documented nested object.
-type PostCgiBinExpressDeliveryTemplatePreviewRequestDetailListObject struct {
+// PostCgiBinExpressDeliveryTemplatePreviewRequestCustomCargoDetailListObject is a documented nested object.
+type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomCargoDetailListObject struct {
 	// 商品名,不超过128字节
 	Name string `json:"name"`
 	// 商品数量
 	Count int64 `json:"count"`
 }
 
-// PostCgiBinExpressDeliveryTemplatePreviewRequestShopObject is a documented nested object.
-type PostCgiBinExpressDeliveryTemplatePreviewRequestShopObject struct {
+// PostCgiBinExpressDeliveryTemplatePreviewRequestCustomShopObject is a documented nested object.
+type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomShopObject struct {
 	// 商家小程序的路径,建议为订单页面
 	WxaPath string `json:"wxa_path,omitempty"`
 	// 商品缩略图 url;shop.detail_list为空则必传,shop.detail_list非空可不传。
@@ -1160,16 +1168,16 @@ type PostCgiBinExpressDeliveryTemplatePreviewRequestShopObject struct {
 	WxaAppID string `json:"wxa_appid,omitempty"`
 }
 
-// PostCgiBinExpressDeliveryTemplatePreviewRequestInsuredObject is a documented nested object.
-type PostCgiBinExpressDeliveryTemplatePreviewRequestInsuredObject struct {
+// PostCgiBinExpressDeliveryTemplatePreviewRequestCustomInsuredObject is a documented nested object.
+type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomInsuredObject struct {
 	// 是否保价,0 表示不保价,1 表示保价
 	UseInsured int64 `json:"use_insured,omitzero"`
 	// 保价金额,单位是分,比如: 10000 表示 100 元
 	InsuredValue int64 `json:"insured_value,omitzero"`
 }
 
-// PostCgiBinExpressDeliveryTemplatePreviewRequestServiceObject is a documented nested object.
-type PostCgiBinExpressDeliveryTemplatePreviewRequestServiceObject struct {
+// PostCgiBinExpressDeliveryTemplatePreviewRequestCustomServiceObject is a documented nested object.
+type PostCgiBinExpressDeliveryTemplatePreviewRequestCustomServiceObject struct {
 	// 服务类型ID,详见 已经支持的快递公司基本信息
 	ServiceType int64 `json:"service_type"`
 	// 服务名称,详见 已经支持的快递公司基本信息

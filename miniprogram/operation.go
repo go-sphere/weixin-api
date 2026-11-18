@@ -527,13 +527,13 @@ type GetWxaapiUserlogUserlogSearchResponse struct {
 // GetWxaapiUserlogUserlogSearchResponseDataObject is a documented nested object.
 type GetWxaapiUserlogUserlogSearchResponseDataObject struct {
 	// 返回的日志数据列表
-	List []*GetWxaapiUserlogUserlogSearchResponseListObject `json:"list,omitempty"`
+	List []*GetWxaapiUserlogUserlogSearchResponseDataListObject `json:"list,omitempty"`
 	// 日志条数总量
 	Total int64 `json:"total,omitzero"`
 }
 
-// GetWxaapiUserlogUserlogSearchResponseListObject is a documented nested object.
-type GetWxaapiUserlogUserlogSearchResponseListObject struct {
+// GetWxaapiUserlogUserlogSearchResponseDataListObject is a documented nested object.
+type GetWxaapiUserlogUserlogSearchResponseDataListObject struct {
 	// 日志等级,是 msg 数组里面的所有 level 字段的或操作得到的结果。例如 msg 数组里有两条日志,Info(值为2)和Warn(值为4),则 level 值为6
 	Level int64 `json:"level,omitzero"`
 	// 基础库版本

@@ -168,7 +168,7 @@
                 "service_type": {
                   "description": "该绑定帐号支持的服务类型",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -229,7 +229,7 @@
                 "service_type": {
                   "description": "支持的服务类型",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 }
@@ -880,7 +880,8 @@
                 "roleList": {
                   "description": "具有的身份,[0-超级管理员,1-管理员,2-主播,3-运营者]",
                   "items": {
-                    "type": "string"
+                    "format": "int64",
+                    "type": "integer"
                   },
                   "type": "array"
                 },
@@ -1922,7 +1923,7 @@
                 "keywordEnumValueList": {
                   "description": "枚举参数值范围",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -1992,7 +1993,7 @@
                     "msg": {
                       "description": "日志内容数组,log.info等的内容存在这里",
                       "items": {
-                        "type": "string"
+                        "type": "object"
                       },
                       "type": "array"
                     },
@@ -2517,23 +2518,23 @@
               },
               "space_x": {
                 "description": "货物长度,比如20.0,单位是厘米(cm)",
-                "format": "int64",
-                "type": "integer"
+                "format": "double",
+                "type": "number"
               },
               "space_y": {
                 "description": "货物宽度,比如15.0,单位是厘米(cm)",
-                "format": "int64",
-                "type": "integer"
+                "format": "double",
+                "type": "number"
               },
               "space_z": {
                 "description": "货物高度,比如10.0,单位是厘米(cm)",
-                "format": "int64",
-                "type": "integer"
+                "format": "double",
+                "type": "number"
               },
               "weight": {
                 "description": "货物总重量,比如1.2,单位是千克(kg)",
-                "format": "int64",
-                "type": "integer"
+                "format": "double",
+                "type": "number"
               }
             },
             "required": [
@@ -2895,7 +2896,7 @@
                 "waybill_data": {
                   "description": "运单信息",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -4280,10 +4281,6 @@
       },
       "PostCgiBinExpressDeliveryScatterUpdateComplaintResultRequest": {
         "properties": {
-          "access_token": {
-            "description": "接口调用凭证",
-            "type": "string"
-          },
           "desc": {
             "description": "处理结果说明",
             "type": "string"
@@ -4302,7 +4299,6 @@
           }
         },
         "required": [
-          "access_token",
           "desc",
           "result",
           "token",
@@ -10896,7 +10892,7 @@
                 "item_list": {
                   "description": "分布数据列表",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 }
@@ -14406,7 +14402,7 @@
                 "keys": {
                   "description": "索引字段",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -14435,7 +14431,7 @@
                 "keys": {
                   "description": "索引字段",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -15242,7 +15238,7 @@
                 "volume_list": {
                   "description": "分卷信息",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 }
@@ -16268,7 +16264,8 @@
           "goods_ids": {
             "description": "商品ID",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           }
@@ -16454,7 +16451,7 @@
                 "goods": {
                   "description": "商品",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -17339,7 +17336,8 @@
           "status_list": {
             "description": "保单状态",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           }
@@ -17429,7 +17427,8 @@
           "status_list": {
             "description": "订单状态",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           }
@@ -18035,7 +18034,7 @@
                         "lines": {
                           "description": "按时间排列的性能数据",
                           "items": {
-                            "type": "string"
+                            "type": "object"
                           },
                           "type": "array"
                         },
@@ -18316,7 +18315,7 @@
                 "categories": {
                   "description": "使用者的类目",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -19474,7 +19473,7 @@
                 "data_list": {
                   "description": "小程序页面的数据,一个页面可以同时提交多个结构化信息",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -20250,7 +20249,7 @@
                 "shipping_list": {
                   "description": "子单物流信息列表 多重性: [1, 15]",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 }
@@ -20580,7 +20579,8 @@
           "media_id_list": {
             "description": "剧集媒资media_id列表。首次提审时必填,而且元素个数必须与media_count一致。重新提审时为可选,如果剧集有内容有变化,可以通过新的列表替换未通过的剧集(推荐使用replace_media_list进行替换,避免顺序和原列表不一致)。",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           },
@@ -20726,7 +20726,8 @@
           "drama_ids": {
             "description": "要授权的受版权保护的剧目 id,最多 100 个。",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           },
@@ -20792,7 +20793,8 @@
           "drama_id": {
             "description": "授权的剧目ID",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           }
@@ -20950,7 +20952,8 @@
           "drama_ids": {
             "description": "要解除授权的受版权保护的剧目 id,最多 100 个",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           }
@@ -21006,7 +21009,8 @@
           "drama_id": {
             "description": "解除授权剧目ID。",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           }
@@ -22133,7 +22137,7 @@
                 "media_list": {
                   "description": "剧集信息列表。",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -23545,7 +23549,8 @@
           "ids": {
             "description": "数组列表,可传入多个,里面填写 商品 ID",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           },
@@ -24879,7 +24884,8 @@
           "kidList": {
             "description": "开发者自行组合好的模板关键词列表,关键词顺序可以自由搭配(例如 [3,5,4] 或 [4,5,3]),最多支持5个,最少2个关键词组合",
             "items": {
-              "type": "string"
+              "format": "int64",
+              "type": "integer"
             },
             "type": "array"
           },
@@ -26075,14 +26081,14 @@
                 "complaint_media_list": {
                   "description": "用户上传的投诉相关资料,包括图片凭证等",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
                 "complaint_order_info": {
                   "description": "投诉单关联订单信息",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -26117,7 +26123,7 @@
                 "service_order_info": {
                   "description": "投诉单关联服务单信息",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -26203,7 +26209,7 @@
                 "complaint_media_list": {
                   "description": "投诉单执行操作时上传的资料凭证,包含用户、商户、微信支付客服等角色操作",
                   "items": {
-                    "type": "string"
+                    "type": "object"
                   },
                   "type": "array"
                 },
@@ -33850,6 +33856,26 @@
       "get": {
         "description": "Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/kf-mgnt/kf-message/api_getmedia.html",
         "operationId": "GetCgiBinMediaGet",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "媒体文件ID",
+            "in": "query",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -33897,6 +33923,36 @@
       "get": {
         "description": "Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/operation/api_getfeedbackmedia.html",
         "operationId": "GetCgiBinMediaGetfeedbackmedia",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "图片的 mediaId",
+            "in": "query",
+            "name": "media_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "用户反馈信息的 record_id, 可通过 getFeedback 获取",
+            "in": "query",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -35059,6 +35115,28 @@
       "post": {
         "description": "Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/qrcode-link/qr-code/api_createqrcode.html",
         "operationId": "PostCgiBinWxaappCreatewxaqrcode",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostCgiBinWxaappCreatewxaqrcodeRequest"
+              }
+            }
+          },
+          "description": "请求体",
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -50119,6 +50197,28 @@
       "post": {
         "description": "Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/qrcode-link/qr-code/api_getqrcode.html",
         "operationId": "PostWxaGetwxacode",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostWxaGetwxacodeRequest"
+              }
+            }
+          },
+          "description": "请求体",
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -50181,6 +50281,28 @@
       "post": {
         "description": "Doc: https://developers.weixin.qq.com/miniprogram/dev/server/API/qrcode-link/qr-code/api_getunlimitedqrcode.html",
         "operationId": "PostWxaGetwxacodeunlimit",
+        "parameters": [
+          {
+            "description": "接口调用凭证,可使用 access_token 、 authorizer_access_token",
+            "in": "query",
+            "name": "access_token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostWxaGetwxacodeunlimitRequest"
+              }
+            }
+          },
+          "description": "请求体",
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {

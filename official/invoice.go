@@ -216,17 +216,17 @@ type PostCardInvoiceInsertRequestCardExtObject struct {
 	// 随机字符串,防止重复
 	NonceStr string `json:"nonce_str"`
 	// 用户信息结构体
-	UserCard *PostCardInvoiceInsertRequestUserCardObject `json:"user_card"`
+	UserCard *PostCardInvoiceInsertRequestCardExtUserCardObject `json:"user_card"`
 }
 
-// PostCardInvoiceInsertRequestUserCardObject is a documented nested object.
-type PostCardInvoiceInsertRequestUserCardObject struct {
+// PostCardInvoiceInsertRequestCardExtUserCardObject is a documented nested object.
+type PostCardInvoiceInsertRequestCardExtUserCardObject struct {
 	// 用户信息
-	InvoiceUserData *PostCardInvoiceInsertRequestInvoiceUserDataObject `json:"invoice_user_data"`
+	InvoiceUserData *PostCardInvoiceInsertRequestCardExtUserCardInvoiceUserDataObject `json:"invoice_user_data"`
 }
 
-// PostCardInvoiceInsertRequestInvoiceUserDataObject is a documented nested object.
-type PostCardInvoiceInsertRequestInvoiceUserDataObject struct {
+// PostCardInvoiceInsertRequestCardExtUserCardInvoiceUserDataObject is a documented nested object.
+type PostCardInvoiceInsertRequestCardExtUserCardInvoiceUserDataObject struct {
 	// 发票的金额,以分为单位
 	Fee int64 `json:"fee"`
 	// 发票的抬头
@@ -238,7 +238,7 @@ type PostCardInvoiceInsertRequestInvoiceUserDataObject struct {
 	// 发票的发票代码;数电发票发票代码为空
 	BillingCode string `json:"billing_code"`
 	// 商品详情结构
-	Info []*PostCardInvoiceInsertRequestInfoObject `json:"info,omitempty"`
+	Info []*PostCardInvoiceInsertRequestCardExtUserCardInvoiceUserDataInfoObject `json:"info,omitempty"`
 	// 不含税金额,以分为单位
 	FeeWithoutTax int64 `json:"fee_without_tax"`
 	// 税额,以分为单位
@@ -269,8 +269,8 @@ type PostCardInvoiceInsertRequestInvoiceUserDataObject struct {
 	Maker string `json:"maker,omitempty"`
 }
 
-// PostCardInvoiceInsertRequestInfoObject is a documented nested object.
-type PostCardInvoiceInsertRequestInfoObject struct {
+// PostCardInvoiceInsertRequestCardExtUserCardInvoiceUserDataInfoObject is a documented nested object.
+type PostCardInvoiceInsertRequestCardExtUserCardInvoiceUserDataInfoObject struct {
 	// 项目的名称
 	Name string `json:"name"`
 	// 项目的数量
@@ -386,15 +386,15 @@ type PostCardInvoicePlatformCreatecardRequest struct {
 // PostCardInvoicePlatformCreatecardRequestInvoiceInfoObject is a documented nested object.
 type PostCardInvoicePlatformCreatecardRequestInvoiceInfoObject struct {
 	// 发票卡券模板基础信息
-	BaseInfo *PostCardInvoicePlatformCreatecardRequestBaseInfoObject `json:"base_info"`
+	BaseInfo *PostCardInvoicePlatformCreatecardRequestInvoiceInfoBaseInfoObject `json:"base_info"`
 	// 收款方(开票方)全称,显示在发票详情内。故建议一个收款方对应一个发票卡券模板
 	Payee string `json:"payee"`
 	// 发票类型
 	Type string `json:"type"`
 }
 
-// PostCardInvoicePlatformCreatecardRequestBaseInfoObject is a documented nested object.
-type PostCardInvoicePlatformCreatecardRequestBaseInfoObject struct {
+// PostCardInvoicePlatformCreatecardRequestInvoiceInfoBaseInfoObject is a documented nested object.
+type PostCardInvoicePlatformCreatecardRequestInvoiceInfoBaseInfoObject struct {
 	// 发票商家 LOGO,请使用永久素材接口
 	LogoURL string `json:"logo_url"`
 	// 收款方(显示在列表),上限为 9 个汉字,建议填入商户简称
@@ -644,7 +644,7 @@ type PostCardInvoiceReimburseGetinvoiceinfoResponseUserInfoObject struct {
 	// 发票的发票代码;数电发票发票代码为空
 	BillingCode string `json:"billing_code,omitempty"`
 	// 商品详情结构
-	Info []*PostCardInvoiceReimburseGetinvoiceinfoResponseInfoObject `json:"info,omitempty"`
+	Info []*PostCardInvoiceReimburseGetinvoiceinfoResponseUserInfoInfoObject `json:"info,omitempty"`
 	// 不含税金额,以分为单位
 	FeeWithoutTax int64 `json:"fee_without_tax,omitzero"`
 	// 税额,以分为单位
@@ -677,8 +677,8 @@ type PostCardInvoiceReimburseGetinvoiceinfoResponseUserInfoObject struct {
 	ReimburseStatus string `json:"reimburse_status,omitempty"`
 }
 
-// PostCardInvoiceReimburseGetinvoiceinfoResponseInfoObject is a documented nested object.
-type PostCardInvoiceReimburseGetinvoiceinfoResponseInfoObject struct {
+// PostCardInvoiceReimburseGetinvoiceinfoResponseUserInfoInfoObject is a documented nested object.
+type PostCardInvoiceReimburseGetinvoiceinfoResponseUserInfoInfoObject struct {
 	// 项目的名称
 	Name string `json:"name,omitempty"`
 	// 项目的数量
@@ -1018,13 +1018,13 @@ type PostCardInvoiceSetbizattrRequest struct {
 // PostCardInvoiceSetbizattrRequestAuthFieldObject is a documented nested object.
 type PostCardInvoiceSetbizattrRequestAuthFieldObject struct {
 	// 授权页个人发票字段
-	UserField *PostCardInvoiceSetbizattrRequestUserFieldObject `json:"user_field"`
+	UserField *PostCardInvoiceSetbizattrRequestAuthFieldUserFieldObject `json:"user_field"`
 	// 授权页单位发票字段
-	BizField *PostCardInvoiceSetbizattrRequestBizFieldObject `json:"biz_field"`
+	BizField *PostCardInvoiceSetbizattrRequestAuthFieldBizFieldObject `json:"biz_field"`
 }
 
-// PostCardInvoiceSetbizattrRequestUserFieldObject is a documented nested object.
-type PostCardInvoiceSetbizattrRequestUserFieldObject struct {
+// PostCardInvoiceSetbizattrRequestAuthFieldUserFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrRequestAuthFieldUserFieldObject struct {
 	// 是否填写抬头,0为否,1为是
 	ShowTitle int64 `json:"show_title,omitzero"`
 	// 是否填写电话号码,0为否,1为是
@@ -1036,11 +1036,11 @@ type PostCardInvoiceSetbizattrRequestUserFieldObject struct {
 	// 邮箱是否必填,0位否,1为是
 	RequireEmail int64 `json:"require_email,omitzero"`
 	// 自定义字段
-	CustomField []*PostCardInvoiceSetbizattrRequestCustomFieldObject `json:"custom_field,omitempty"`
+	CustomField []*PostCardInvoiceSetbizattrRequestAuthFieldUserFieldCustomFieldObject `json:"custom_field,omitempty"`
 }
 
-// PostCardInvoiceSetbizattrRequestCustomFieldObject is a documented nested object.
-type PostCardInvoiceSetbizattrRequestCustomFieldObject struct {
+// PostCardInvoiceSetbizattrRequestAuthFieldUserFieldCustomFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrRequestAuthFieldUserFieldCustomFieldObject struct {
 	// 字段名
 	Key string `json:"key"`
 	// 0:否,1:是, 默认为0
@@ -1049,8 +1049,8 @@ type PostCardInvoiceSetbizattrRequestCustomFieldObject struct {
 	Notice string `json:"notice,omitempty"`
 }
 
-// PostCardInvoiceSetbizattrRequestBizFieldObject is a documented nested object.
-type PostCardInvoiceSetbizattrRequestBizFieldObject struct {
+// PostCardInvoiceSetbizattrRequestAuthFieldBizFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrRequestAuthFieldBizFieldObject struct {
 	// 是否填写抬头,0为否,1为是
 	ShowTitle int64 `json:"show_title,omitzero"`
 	// 是否填写税号,0为否,1为是
@@ -1074,7 +1074,17 @@ type PostCardInvoiceSetbizattrRequestBizFieldObject struct {
 	// 银行账号是否必填,0为否,1为是
 	RequireBankNo int64 `json:"require_bank_no,omitzero"`
 	// 自定义字段
-	CustomField []*PostCardInvoiceSetbizattrRequestCustomFieldObject `json:"custom_field,omitempty"`
+	CustomField []*PostCardInvoiceSetbizattrRequestAuthFieldBizFieldCustomFieldObject `json:"custom_field,omitempty"`
+}
+
+// PostCardInvoiceSetbizattrRequestAuthFieldBizFieldCustomFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrRequestAuthFieldBizFieldCustomFieldObject struct {
+	// 字段名
+	Key string `json:"key"`
+	// 0:否,1:是, 默认为0
+	IsRequire int64 `json:"is_require,omitzero"`
+	// 提示文案
+	Notice string `json:"notice,omitempty"`
 }
 
 // PostCardInvoiceSetbizattrRequestPaymchInfoObject is a documented nested object.
@@ -1111,13 +1121,13 @@ type PostCardInvoiceSetbizattrResponse struct {
 // PostCardInvoiceSetbizattrResponseAuthFieldObject is a documented nested object.
 type PostCardInvoiceSetbizattrResponseAuthFieldObject struct {
 	// 授权页个人发票字段
-	UserField *PostCardInvoiceSetbizattrResponseUserFieldObject `json:"user_field,omitempty"`
+	UserField *PostCardInvoiceSetbizattrResponseAuthFieldUserFieldObject `json:"user_field,omitempty"`
 	// 授权页单位发票字段
-	BizField *PostCardInvoiceSetbizattrResponseBizFieldObject `json:"biz_field,omitempty"`
+	BizField *PostCardInvoiceSetbizattrResponseAuthFieldBizFieldObject `json:"biz_field,omitempty"`
 }
 
-// PostCardInvoiceSetbizattrResponseUserFieldObject is a documented nested object.
-type PostCardInvoiceSetbizattrResponseUserFieldObject struct {
+// PostCardInvoiceSetbizattrResponseAuthFieldUserFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrResponseAuthFieldUserFieldObject struct {
 	// 是否填写抬头,0为否,1为是
 	ShowTitle int64 `json:"show_title,omitzero"`
 	// 是否填写电话号码,0为否,1为是
@@ -1129,11 +1139,11 @@ type PostCardInvoiceSetbizattrResponseUserFieldObject struct {
 	// 邮箱是否必填,0位否,1为是(仅 get_auth_field返回)
 	RequireEmail int64 `json:"require_email,omitzero"`
 	// 自定义字段
-	CustomField []*PostCardInvoiceSetbizattrResponseCustomFieldObject `json:"custom_field,omitempty"`
+	CustomField []*PostCardInvoiceSetbizattrResponseAuthFieldUserFieldCustomFieldObject `json:"custom_field,omitempty"`
 }
 
-// PostCardInvoiceSetbizattrResponseCustomFieldObject is a documented nested object.
-type PostCardInvoiceSetbizattrResponseCustomFieldObject struct {
+// PostCardInvoiceSetbizattrResponseAuthFieldUserFieldCustomFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrResponseAuthFieldUserFieldCustomFieldObject struct {
 	// 字段名
 	Key string `json:"key,omitempty"`
 	// 0:否,1:是, 默认为0
@@ -1142,8 +1152,8 @@ type PostCardInvoiceSetbizattrResponseCustomFieldObject struct {
 	Notice string `json:"notice,omitempty"`
 }
 
-// PostCardInvoiceSetbizattrResponseBizFieldObject is a documented nested object.
-type PostCardInvoiceSetbizattrResponseBizFieldObject struct {
+// PostCardInvoiceSetbizattrResponseAuthFieldBizFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrResponseAuthFieldBizFieldObject struct {
 	// 是否填写抬头,0为否,1为是
 	ShowTitle int64 `json:"show_title,omitzero"`
 	// 是否填写税号,0为否,1为是
@@ -1167,7 +1177,17 @@ type PostCardInvoiceSetbizattrResponseBizFieldObject struct {
 	// 银行账号是否必填,0为否,1为是(仅 get_auth_field返回)
 	RequireBankNo int64 `json:"require_bank_no,omitzero"`
 	// 自定义字段
-	CustomField []*PostCardInvoiceSetbizattrResponseCustomFieldObject `json:"custom_field,omitempty"`
+	CustomField []*PostCardInvoiceSetbizattrResponseAuthFieldBizFieldCustomFieldObject `json:"custom_field,omitempty"`
+}
+
+// PostCardInvoiceSetbizattrResponseAuthFieldBizFieldCustomFieldObject is a documented nested object.
+type PostCardInvoiceSetbizattrResponseAuthFieldBizFieldCustomFieldObject struct {
+	// 字段名
+	Key string `json:"key,omitempty"`
+	// 0:否,1:是, 默认为0
+	IsRequire int64 `json:"is_require,omitzero"`
+	// 提示文案
+	Notice string `json:"notice,omitempty"`
 }
 
 // PostCardInvoiceSetbizattrResponsePaymchInfoObject is a documented nested object.
@@ -1351,11 +1371,11 @@ type PostNontaxInsertbillRequest struct {
 // PostNontaxInsertbillRequestCardExtObject is a documented nested object.
 type PostNontaxInsertbillRequestCardExtObject struct {
 	// 用户信息结构体
-	UserCard *PostNontaxInsertbillRequestUserCardObject `json:"user_card"`
+	UserCard *PostNontaxInsertbillRequestCardExtUserCardObject `json:"user_card"`
 }
 
-// PostNontaxInsertbillRequestUserCardObject is a documented nested object.
-type PostNontaxInsertbillRequestUserCardObject struct {
+// PostNontaxInsertbillRequestCardExtUserCardObject is a documented nested object.
+type PostNontaxInsertbillRequestCardExtUserCardObject struct {
 	// 财政电子票据的金额,以分为单位
 	Fee int64 `json:"fee"`
 	// 财政电子票据的缴费单位

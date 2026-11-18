@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -752,5 +753,380 @@ func TestOperationFromToolArgsNormalizesBodyWithDesc(t *testing.T) {
 	}
 	if op.Response[0].Type != "integer" {
 		t.Errorf("response[0].Type = %q, want integer", op.Response[0].Type)
+	}
+}
+
+func TestBodyAccessTokenLiftedToQuery(t *testing.T) {
+	t.Run("body only", func(t *testing.T) {
+		doc := wrapDoc(`<h1>投诉处理</h1>
+<h2>1. 调用方式</h2><h3>HTTPS 调用</h3>
+<p>POST https://api.weixin.qq.com/cgi-bin/express/delivery/scatter/update_complaint_result</p>
+<h2>2. 请求参数</h2>
+<h3>请求体 Request Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>access_token</td><td>string</td><td>是</td><td>接口调用凭证</td></tr>
+<tr><td>token</td><td>string</td><td>是</td><td>商户侧推送 Token</td></tr>
+</tbody></table>`)
+		_, _, _, content, err := parsePage([]byte(doc), "https://developers.weixin.qq.com/miniprogram/dev/server/API/express/x.html")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ops := parseOperations("https://developers.weixin.qq.com/miniprogram/dev/server/API/express/x.html", "投诉处理", content)
+		if len(ops) != 1 {
+			t.Fatalf("ops = %d, want 1", len(ops))
+		}
+		op := ops[0]
+		if !op.Auth {
+			t.Error("op.Auth = false, want true when access_token was in body")
+		}
+		if len(op.Query) != 1 || op.Query[0].Name != "access_token" {
+			t.Errorf("query = %+v, want lifted access_token", op.Query)
+		}
+		if len(op.Body) != 1 || op.Body[0].Name != "token" {
+			t.Errorf("body = %+v, want only token", op.Body)
+		}
+	})
+
+	t.Run("query and body deduped", func(t *testing.T) {
+		doc := wrapDoc(`<h1>运力返回用户投诉处理结果</h1>
+<h2>1. 调用方式</h2><h3>HTTPS 调用</h3>
+<p>POST https://api.weixin.qq.com/cgi-bin/express/delivery/scatter/update_complaint_result?access_token=ACCESS_TOKEN</p>
+<h2>2. 请求参数</h2>
+<h3>查询参数 Query String Parameters</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody><tr><td>access_token</td><td>string</td><td>是</td><td>query凭证</td></tr></tbody></table>
+<h3>请求体 Request Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>access_token</td><td>string</td><td>是</td><td>body凭证</td></tr>
+<tr><td>waybill_id</td><td>string</td><td>是</td><td>运单ID</td></tr>
+</tbody></table>`)
+		_, _, _, content, err := parsePage([]byte(doc), "https://developers.weixin.qq.com/miniprogram/dev/server/API/express/x.html")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ops := parseOperations("https://developers.weixin.qq.com/miniprogram/dev/server/API/express/x.html", "运力返回用户投诉处理结果", content)
+		if len(ops) != 1 {
+			t.Fatalf("ops = %d, want 1", len(ops))
+		}
+		op := ops[0]
+		if !op.Auth {
+			t.Error("op.Auth = false, want true")
+		}
+		if len(op.Query) != 1 || op.Query[0].Name != "access_token" || op.Query[0].Desc != "query凭证" {
+			t.Errorf("query = %+v, want deduped query access_token", op.Query)
+		}
+		if len(op.Body) != 1 || op.Body[0].Name != "waybill_id" {
+			t.Errorf("body = %+v, want only waybill_id", op.Body)
+		}
+	})
+
+	t.Run("sns keeps access_token in body", func(t *testing.T) {
+		doc := wrapDoc(`<h1>SNS接口</h1>
+<h2>1. 调用方式</h2><h3>HTTPS 调用</h3>
+<p>POST https://api.weixin.qq.com/sns/custom_post</p>
+<h2>2. 请求参数</h2>
+<h3>请求体 Request Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>access_token</td><td>string</td><td>是</td><td>用户凭证</td></tr>
+<tr><td>openid</td><td>string</td><td>是</td><td>用户ID</td></tr>
+</tbody></table>`)
+		_, _, _, content, err := parsePage([]byte(doc), "https://developers.weixin.qq.com/doc/service/api/webdev/x.html")
+		if err != nil {
+			t.Fatal(err)
+		}
+		ops := parseOperations("https://developers.weixin.qq.com/doc/service/api/webdev/x.html", "SNS接口", content)
+		if len(ops) != 1 {
+			t.Fatalf("ops = %d, want 1", len(ops))
+		}
+		op := ops[0]
+		if len(op.Query) != 0 {
+			t.Errorf("query = %+v, want empty for /sns/ body table", op.Query)
+		}
+		if len(op.Body) != 2 || op.Body[0].Name != "access_token" {
+			t.Errorf("body = %+v, want access_token preserved for /sns/", op.Body)
+		}
+	})
+}
+
+func TestClientOwnedBodyParamSkippedInGenAndSwagger(t *testing.T) {
+	clear(generatedTypes)
+	t.Cleanup(func() { clear(generatedTypes) })
+
+	op := &Operation{
+		ID:      "PostTestBodyToken",
+		Method:  "POST",
+		Path:    "/cgi-bin/test/bodytoken",
+		Summary: "测试",
+		Page:    "https://developers.weixin.qq.com/miniprogram/dev/server/API/test.html",
+		Auth:    true,
+		Query: []Field{
+			{Name: "access_token", Type: "string", Required: true, Desc: "接口调用凭证"},
+		},
+		Body: []Field{
+			{Name: "access_token", Type: "string", Required: true, Desc: "接口调用凭证"},
+			{Name: "waybill_id", Type: "string", Required: true, Desc: "运单ID"},
+		},
+	}
+
+	f := newAPIFile("miniprogram")
+	writeStruct(f, op.ID+"Request", op)
+	src := fmt.Sprintf("%#v", f)
+	if strings.Contains(src, "AccessToken") {
+		t.Errorf("generated struct must skip client-owned AccessToken:\n%s", src)
+	}
+	if !strings.Contains(src, "WaybillID") {
+		t.Errorf("generated struct missing WaybillID:\n%s", src)
+	}
+
+	jsonDoc, _, err := buildSwagger(t.Context(), "test", []*Operation{op})
+	if err != nil {
+		t.Fatalf("buildSwagger: %v", err)
+	}
+	var doc struct {
+		Components struct {
+			Schemas map[string]struct {
+				Properties map[string]any `json:"properties"`
+				Required   []string       `json:"required"`
+			} `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(jsonDoc, &doc); err != nil {
+		t.Fatal(err)
+	}
+	schema := doc.Components.Schemas[op.ID+"Request"]
+	if _, ok := schema.Properties["access_token"]; ok {
+		t.Errorf("swagger request schema must omit client-owned access_token: %+v", schema.Properties)
+	}
+	if _, ok := schema.Properties["waybill_id"]; !ok {
+		t.Errorf("swagger request schema missing waybill_id: %+v", schema.Properties)
+	}
+
+	// If Body held only access_token, swagger omits requestBody too.
+	onlyToken := &Operation{
+		ID:      "PostTestOnlyToken",
+		Method:  "POST",
+		Path:    "/cgi-bin/test/onlytoken",
+		Summary: "仅凭证",
+		Page:    "https://developers.weixin.qq.com/miniprogram/dev/server/API/test2.html",
+		Auth:    true,
+		Body: []Field{
+			{Name: "access_token", Type: "string", Required: true, Desc: "接口调用凭证"},
+		},
+	}
+	jsonDoc2, _, err := buildSwagger(t.Context(), "test", []*Operation{onlyToken})
+	if err != nil {
+		t.Fatalf("buildSwagger onlyToken: %v", err)
+	}
+	var doc2 struct {
+		Paths map[string]struct {
+			Post struct {
+				RequestBody any `json:"requestBody"`
+			} `json:"post"`
+		} `json:"paths"`
+	}
+	if err := json.Unmarshal(jsonDoc2, &doc2); err != nil {
+		t.Fatal(err)
+	}
+	if doc2.Paths[onlyToken.Path].Post.RequestBody != nil {
+		t.Errorf("expected nil requestBody when only client-owned access_token was in Body, got %+v", doc2.Paths[onlyToken.Path].Post.RequestBody)
+	}
+
+	// Upload requests also omit client-owned access_token from multipart properties.
+	uploadOp := &Operation{
+		ID:      "PostTestUploadToken",
+		Method:  "POST",
+		Path:    "/cgi-bin/test/uploadtoken",
+		Summary: "上传测试",
+		Page:    "https://developers.weixin.qq.com/miniprogram/dev/server/API/test3.html",
+		Auth:    true,
+		Upload:  &Field{Name: "media", Type: "formdata", Desc: "媒体文件"},
+		Body: []Field{
+			{Name: "access_token", Type: "string", Required: true, Desc: "接口调用凭证"},
+			{Name: "type", Type: "string", Required: true, Desc: "媒体类型"},
+		},
+	}
+	jsonDoc3, _, err := buildSwagger(t.Context(), "test", []*Operation{uploadOp})
+	if err != nil {
+		t.Fatalf("buildSwagger uploadOp: %v", err)
+	}
+	var doc3 struct {
+		Paths map[string]struct {
+			Post struct {
+				RequestBody struct {
+					Content map[string]struct {
+						Schema struct {
+							Properties map[string]any `json:"properties"`
+						} `json:"schema"`
+					} `json:"content"`
+				} `json:"requestBody"`
+			} `json:"post"`
+		} `json:"paths"`
+	}
+	if err := json.Unmarshal(jsonDoc3, &doc3); err != nil {
+		t.Fatal(err)
+	}
+	mpProps := doc3.Paths[uploadOp.Path].Post.RequestBody.Content["multipart/form-data"].Schema.Properties
+	if _, ok := mpProps["access_token"]; ok {
+		t.Errorf("multipart properties must omit client-owned access_token: %+v", mpProps)
+	}
+	if _, ok := mpProps["type"]; !ok {
+		t.Errorf("multipart properties missing type: %+v", mpProps)
+	}
+
+	// CallerToken: true keeps AccessToken on both struct and swagger body.
+	callerOp := &Operation{
+		ID:          "PostSnsCallerToken",
+		Method:      "POST",
+		Path:        "/sns/caller",
+		Summary:     "用户凭证",
+		Page:        "https://developers.weixin.qq.com/doc/service/api/webdev/test.html",
+		CallerToken: true,
+		Body: []Field{
+			{Name: "access_token", Type: "string", Required: true, Desc: "用户调用凭证"},
+		},
+	}
+	fCaller := newAPIFile("official")
+	writeStruct(fCaller, callerOp.ID+"Request", callerOp)
+	if src := fmt.Sprintf("%#v", fCaller); !strings.Contains(src, "AccessToken") {
+		t.Errorf("CallerToken struct must keep AccessToken:\n%s", src)
+	}
+	jsonDoc4, _, err := buildSwagger(t.Context(), "test", []*Operation{callerOp})
+	if err != nil {
+		t.Fatalf("buildSwagger callerOp: %v", err)
+	}
+	var doc4 struct {
+		Components struct {
+			Schemas map[string]struct {
+				Properties map[string]any `json:"properties"`
+			} `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(jsonDoc4, &doc4); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := doc4.Components.Schemas[callerOp.ID+"Request"].Properties["access_token"]; !ok {
+		t.Errorf("CallerToken swagger request schema must keep access_token: %+v", doc4.Components.Schemas[callerOp.ID+"Request"].Properties)
+	}
+}
+
+func TestExpressAddOrderCargoFloatOverrides(t *testing.T) {
+	clear(generatedTypes)
+	t.Cleanup(func() { clear(generatedTypes) })
+
+	doc := wrapDoc(`<h1>生成运单</h1>
+<h2>1. 调用方式</h2><h3>HTTPS 调用</h3>
+<p>POST https://api.weixin.qq.com/cgi-bin/express/business/order/add?access_token=ACCESS_TOKEN</p>
+<h2>2. 请求参数</h2>
+<h3>查询参数 Query String Parameters</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody><tr><td>access_token</td><td>string</td><td>是</td><td>接口调用凭证</td></tr></tbody></table>
+<h3>请求体 Request Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>cargo</td><td>object</td><td>是</td><td>包裹信息</td></tr>
+<tr><td>shop</td><td>object</td><td>是</td><td>商品信息</td></tr>
+</tbody></table>
+<h3>Body.cargo Object Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>count</td><td>number</td><td>是</td><td>包裹数量, 默认为1</td></tr>
+<tr><td>weight</td><td>number</td><td>是</td><td>货物总重量,比如1.2,单位是千克(kg)</td></tr>
+<tr><td>space_x</td><td>number</td><td>是</td><td>货物长度,比如20.0,单位是厘米(cm)</td></tr>
+<tr><td>space_y</td><td>number</td><td>是</td><td>货物宽度,比如15.0,单位是厘米(cm)</td></tr>
+<tr><td>space_z</td><td>number</td><td>是</td><td>货物高度,比如10.0,单位是厘米(cm)</td></tr>
+<tr><td>detail_list</td><td>objarray</td><td>是</td><td>商品列表</td></tr>
+</tbody></table>
+<h3>Body.shop Object Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>detail_list</td><td>object</td><td>否</td><td>商品详情列表</td></tr>
+</tbody></table>
+<h3>Body.cargo.detail_list(Array) Object Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>name</td><td>string</td><td>是</td><td>商品名</td></tr>
+<tr><td>count</td><td>number</td><td>是</td><td>商品数量</td></tr>
+</tbody></table>
+<h3>Body.shop.detail_list Object Payload</h3>
+<table><thead><tr><th>参数名</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>goods_name</td><td>string</td><td>是</td><td>商品名称</td></tr>
+</tbody></table>`)
+	_, _, _, content, err := parsePage([]byte(doc), "https://developers.weixin.qq.com/miniprogram/dev/server/API/express/express-by-business/api_addorder.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ops := parseOperations("https://developers.weixin.qq.com/miniprogram/dev/server/API/express/express-by-business/api_addorder.html", "生成运单", content)
+	if len(ops) != 1 {
+		t.Fatalf("ops = %d, want 1", len(ops))
+	}
+	assignOperationIDs(ops)
+	op := ops[0]
+	if len(op.Body) < 1 || op.Body[0].Name != "cargo" {
+		t.Fatalf("unexpected body: %+v", op.Body)
+	}
+	wantTypes := map[string]string{
+		"count":   "integer",
+		"weight":  "number",
+		"space_x": "number",
+		"space_y": "number",
+		"space_z": "number",
+	}
+	for _, f := range op.Body[0].Fields {
+		if want, ok := wantTypes[f.Name]; ok && f.Type != want {
+			t.Errorf("cargo.%s Type = %q, want %q", f.Name, f.Type, want)
+		}
+	}
+
+	f := newAPIFile("miniprogram")
+	writeOperation(f, op)
+	src := fmt.Sprintf("%#v", f)
+	for _, want := range []string{
+		"Count   int64",
+		"Weight  float64",
+		"SpaceX  float64",
+		"SpaceY  float64",
+		"SpaceZ  float64",
+		"type PostCgiBinExpressBusinessOrderAddRequestCargoDetailListObject struct",
+		"type PostCgiBinExpressBusinessOrderAddRequestShopDetailListObject struct",
+	} {
+		// Normalize consecutive spaces from gofmt alignment.
+		normSrc := strings.Join(strings.Fields(src), " ")
+		normWant := strings.Join(strings.Fields(want), " ")
+		if !strings.Contains(normSrc, normWant) {
+			t.Errorf("generated Go missing %q in:\n%s", want, src)
+		}
+	}
+
+	jsonDoc, _, err := buildSwagger(t.Context(), "test", ops)
+	if err != nil {
+		t.Fatalf("buildSwagger: %v", err)
+	}
+	var sw struct {
+		Components struct {
+			Schemas map[string]struct {
+				Properties map[string]struct {
+					Properties map[string]struct {
+						Type   string `json:"type"`
+						Format string `json:"format"`
+					} `json:"properties"`
+				} `json:"properties"`
+			} `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(jsonDoc, &sw); err != nil {
+		t.Fatal(err)
+	}
+	cargoProps := sw.Components.Schemas[op.ID+"Request"].Properties["cargo"].Properties
+	for _, name := range []string{"weight", "space_x", "space_y", "space_z"} {
+		if cargoProps[name].Type != "number" || cargoProps[name].Format != "double" {
+			t.Errorf("swagger cargo.%s = %+v, want (number, double)", name, cargoProps[name])
+		}
+	}
+	if cargoProps["count"].Type != "integer" || cargoProps["count"].Format != "int64" {
+		t.Errorf("swagger cargo.count = %+v, want (integer, int64)", cargoProps["count"])
 	}
 }

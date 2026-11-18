@@ -173,13 +173,13 @@ type PostNontaxGetorderResponseNotifyHistoryObject struct {
 	// 第三方名字
 	Name string `json:"name,omitempty"`
 	// 通知详情(第一次和最后一次通知)
-	NotifyDetail *PostNontaxGetorderResponseNotifyDetailObject `json:"notify_detail,omitempty"`
+	NotifyDetail *PostNontaxGetorderResponseNotifyHistoryNotifyDetailObject `json:"notify_detail,omitempty"`
 	// 通知次数
 	NotifyCnt int64 `json:"notify_cnt,omitzero"`
 }
 
-// PostNontaxGetorderResponseNotifyDetailObject is a documented nested object.
-type PostNontaxGetorderResponseNotifyDetailObject struct {
+// PostNontaxGetorderResponseNotifyHistoryNotifyDetailObject is a documented nested object.
+type PostNontaxGetorderResponseNotifyHistoryNotifyDetailObject struct {
 	// 通知时间(时间戳,单位是秒)
 	NotifyTime int64 `json:"notify_time,omitzero"`
 	// 微信后台通知总返回码

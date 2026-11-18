@@ -735,6 +735,23 @@ func extractOperations(pageURL, title string, root *Section) []*Operation {
 		op.Body = nil
 	}
 
+	// Some POST pages tabulate access_token inside the request body table even
+	// though WeChat carries it in the URL query. Lift it to Query (unless it
+	// belongs to the /sns/ caller-token family) before computing Auth so the
+	// runtime supplies it instead of exposing an AccessToken body field.
+	if !strings.HasPrefix(op.Path, snsPathPrefix) {
+		keptBody := op.Body[:0]
+		for _, f := range op.Body {
+			if f.Name == "access_token" {
+				op.Query = append(op.Query, f)
+				continue
+			}
+			keptBody = append(keptBody, f)
+		}
+		op.Body = keptBody
+		op.Query = dedupeFields(op.Query)
+	}
+
 	// access_token is documented either as a query parameter or inline in the
 	// 调用方式 URL; endpoints authenticating another way (appid+secret) have
 	// neither, and must not be sent a token.
@@ -949,6 +966,12 @@ var typeOverrides = map[string]typeOverride{
 	"GET /cgi-bin/user/info tagid_list": {Type: "array", ElementType: "integer"},
 	// Same field in the batch variant, where the table leaves the type as "-".
 	"POST /cgi-bin/user/info/batchget tagid_list": {Type: "array", ElementType: "integer"},
+	// The cargo fields are documented as bare "number" without a decimalHint
+	// keyword, while the prose and examples give fractional kg/cm values (1.2, 5.5, 30.5).
+	"POST /cgi-bin/express/business/order/add weight":  {Type: "number"},
+	"POST /cgi-bin/express/business/order/add space_x": {Type: "number"},
+	"POST /cgi-bin/express/business/order/add space_y": {Type: "number"},
+	"POST /cgi-bin/express/business/order/add space_z": {Type: "number"},
 }
 
 // applyTypeOverrides rewrites documented types that upstream gets wrong. It
@@ -964,11 +987,15 @@ func applyTypeOverrides(op *Operation) {
 					fields[i].Type = ov.Type
 					fields[i].Fields = nil
 				}
-				elem := ov.ElementType
-				if elem == "" {
-					elem = "string"
+				if ov.Type == "array" {
+					elem := ov.ElementType
+					if elem == "" {
+						elem = "string"
+					}
+					fields[i].ItemsType = elem
+				} else {
+					fields[i].ItemsType = ""
 				}
-				fields[i].ItemsType = elem
 			}
 			if len(fields[i].Fields) > 0 {
 				fix(fields[i].Fields)

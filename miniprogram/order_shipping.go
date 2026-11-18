@@ -54,11 +54,11 @@ type PostWxaSecFamousbrandApplyRequestApplicationObject struct {
 	// 品牌申请类型枚举值
 	ApplyFor int64 `json:"apply_for"`
 	// 申请品牌信息,当申请类型为知名品牌时必填
-	AuditInfo *PostWxaSecFamousbrandApplyRequestAuditInfoObject `json:"audit_info,omitempty"`
+	AuditInfo *PostWxaSecFamousbrandApplyRequestApplicationAuditInfoObject `json:"audit_info,omitempty"`
 }
 
-// PostWxaSecFamousbrandApplyRequestAuditInfoObject is a documented nested object.
-type PostWxaSecFamousbrandApplyRequestAuditInfoObject struct {
+// PostWxaSecFamousbrandApplyRequestApplicationAuditInfoObject is a documented nested object.
+type PostWxaSecFamousbrandApplyRequestApplicationAuditInfoObject struct {
 	// 品牌名称
 	BrandName string `json:"brand_name"`
 	// 品牌类型
@@ -158,13 +158,13 @@ type PostWxaSecFamousbrandGetStatusResponseApplicationObject struct {
 	// 申请类型
 	ApplyFor int64 `json:"apply_for,omitzero"`
 	// 申请品牌信息
-	AuditInfo *PostWxaSecFamousbrandGetStatusResponseAuditInfoObject `json:"audit_info,omitempty"`
+	AuditInfo *PostWxaSecFamousbrandGetStatusResponseApplicationAuditInfoObject `json:"audit_info,omitempty"`
 	// 品牌申请状态
 	Status int64 `json:"status,omitzero"`
 }
 
-// PostWxaSecFamousbrandGetStatusResponseAuditInfoObject is a documented nested object.
-type PostWxaSecFamousbrandGetStatusResponseAuditInfoObject struct {
+// PostWxaSecFamousbrandGetStatusResponseApplicationAuditInfoObject is a documented nested object.
+type PostWxaSecFamousbrandGetStatusResponseApplicationAuditInfoObject struct {
 	// 审核原因,只有在审核驳回时才有值
 	AuditReason string `json:"audit_reason,omitempty"`
 }
@@ -338,11 +338,11 @@ type PostWxaSecOrderGetOrderResponseOrderObject struct {
 	// 是否处在交易纠纷中。
 	InComplaint bool `json:"in_complaint,omitzero"`
 	// 发货信息。
-	Shipping *PostWxaSecOrderGetOrderResponseShippingObject `json:"shipping,omitempty"`
+	Shipping *PostWxaSecOrderGetOrderResponseOrderShippingObject `json:"shipping,omitempty"`
 }
 
-// PostWxaSecOrderGetOrderResponseShippingObject is a documented nested object.
-type PostWxaSecOrderGetOrderResponseShippingObject struct {
+// PostWxaSecOrderGetOrderResponseOrderShippingObject is a documented nested object.
+type PostWxaSecOrderGetOrderResponseOrderShippingObject struct {
 	// 发货模式,发货模式枚举值:1、UNIFIED_DELIVERY(统一发货)2、SPLIT_DELIVERY(分拆发货) 示例值: UNIFIED_DELIVERY
 	DeliveryMode int64 `json:"delivery_mode,omitzero"`
 	// 物流模式,发货方式枚举值:1、实体物流配送采用快递公司进行实体物流配送形式 2、同城配送 3、虚拟商品,虚拟商品,例如话费充值,点卡等,无实体配送形式 4、用户自提
@@ -354,11 +354,11 @@ type PostWxaSecOrderGetOrderResponseShippingObject struct {
 	// 已完成全部发货的次数,未完成时为 0,完成时为 1,重新发货并完成后为 2。
 	FinishShippingCount int64 `json:"finish_shipping_count,omitzero"`
 	// 物流信息列表,发货物流单列表,支持统一发货(单个物流单)和分拆发货(多个物流单)两种模式。
-	ShippingList []*PostWxaSecOrderGetOrderResponseShippingListObject `json:"shipping_list,omitempty"`
+	ShippingList []*PostWxaSecOrderGetOrderResponseOrderShippingShippingListObject `json:"shipping_list,omitempty"`
 }
 
-// PostWxaSecOrderGetOrderResponseShippingListObject is a documented nested object.
-type PostWxaSecOrderGetOrderResponseShippingListObject struct {
+// PostWxaSecOrderGetOrderResponseOrderShippingShippingListObject is a documented nested object.
+type PostWxaSecOrderGetOrderResponseOrderShippingShippingListObject struct {
 	// 物流单号,示例值: "323244567777"。
 	TrackingNo string `json:"tracking_no,omitempty"`
 	// 同城配送公司名或物流公司编码,快递公司ID,参见「获取运力 id 列表get_delivery_list」 示例值: "DHL"。
@@ -554,11 +554,11 @@ type PostWxaSecOrderGetOrderListResponseOrderListObject struct {
 	// 是否处在交易纠纷中。
 	InComplaint bool `json:"in_complaint,omitzero"`
 	// 发货信息。
-	Shipping *PostWxaSecOrderGetOrderListResponseShippingObject `json:"shipping,omitempty"`
+	Shipping *PostWxaSecOrderGetOrderListResponseOrderListShippingObject `json:"shipping,omitempty"`
 }
 
-// PostWxaSecOrderGetOrderListResponseShippingObject is a documented nested object.
-type PostWxaSecOrderGetOrderListResponseShippingObject struct {
+// PostWxaSecOrderGetOrderListResponseOrderListShippingObject is a documented nested object.
+type PostWxaSecOrderGetOrderListResponseOrderListShippingObject struct {
 	// 发货模式,发货模式枚举值:1、UNIFIED_DELIVERY(统一发货)2、SPLIT_DELIVERY(分拆发货) 示例值: UNIFIED_DELIVERY
 	DeliveryMode int64 `json:"delivery_mode,omitzero"`
 	// 物流模式,发货方式枚举值:1、实体物流配送采用快递公司进行实体物流配送形式 2、同城配送 3、虚拟商品,虚拟商品,例如话费充值,点卡等,无实体配送形式 4、用户自提
@@ -570,11 +570,11 @@ type PostWxaSecOrderGetOrderListResponseShippingObject struct {
 	// 已完成全部发货的次数,未完成时为 0,完成时为 1,重新发货并完成后为 2。
 	FinishShippingCount int64 `json:"finish_shipping_count,omitzero"`
 	// 物流信息列表,发货物流单列表,支持统一发货(单个物流单)和分拆发货(多个物流单)两种模式。
-	ShippingList []*PostWxaSecOrderGetOrderListResponseShippingListObject `json:"shipping_list,omitempty"`
+	ShippingList []*PostWxaSecOrderGetOrderListResponseOrderListShippingShippingListObject `json:"shipping_list,omitempty"`
 }
 
-// PostWxaSecOrderGetOrderListResponseShippingListObject is a documented nested object.
-type PostWxaSecOrderGetOrderListResponseShippingListObject struct {
+// PostWxaSecOrderGetOrderListResponseOrderListShippingShippingListObject is a documented nested object.
+type PostWxaSecOrderGetOrderListResponseOrderListShippingShippingListObject struct {
 	// 物流单号,示例值: "323244567777"。
 	TrackingNo string `json:"tracking_no,omitempty"`
 	// 同城配送公司名或物流公司编码,快递公司ID,参见 获取运力 id 列表get_delivery_list 示例值: "DHL"。

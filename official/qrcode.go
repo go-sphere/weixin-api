@@ -48,11 +48,11 @@ type PostCgiBinQrcodeCreateRequest struct {
 // PostCgiBinQrcodeCreateRequestActionInfoObject is a documented nested object.
 type PostCgiBinQrcodeCreateRequestActionInfoObject struct {
 	// 场景信息
-	Scene *PostCgiBinQrcodeCreateRequestSceneObject `json:"scene,omitempty"`
+	Scene *PostCgiBinQrcodeCreateRequestActionInfoSceneObject `json:"scene,omitempty"`
 }
 
-// PostCgiBinQrcodeCreateRequestSceneObject is a documented nested object.
-type PostCgiBinQrcodeCreateRequestSceneObject struct {
+// PostCgiBinQrcodeCreateRequestActionInfoSceneObject is a documented nested object.
+type PostCgiBinQrcodeCreateRequestActionInfoSceneObject struct {
 	// 场景值ID,临时二维码时为32位非0整型,永久二维码时最大值为100000(目前参数只支持1--100000)
 	SceneID int64 `json:"scene_id,omitzero"`
 	// 场景值ID(字符串形式的ID),字符串类型,长度限制为1到64

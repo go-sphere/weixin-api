@@ -289,21 +289,21 @@ type PostDatacubeGetweanalysisappiduserportraitResponse struct {
 // PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewObject is a documented nested object.
 type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewObject struct {
 	// 省份,如北京、广东等
-	Province []*PostDatacubeGetweanalysisappiduserportraitResponseProvinceObject `json:"province,omitempty"`
+	Province []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewProvinceObject `json:"province,omitempty"`
 	// 城市,如北京、广州等
-	City []*PostDatacubeGetweanalysisappiduserportraitResponseCityObject `json:"city,omitempty"`
+	City []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewCityObject `json:"city,omitempty"`
 	// 性别,包括男、女、未知
-	Genders []*PostDatacubeGetweanalysisappiduserportraitResponseGendersObject `json:"genders,omitempty"`
+	Genders []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewGendersObject `json:"genders,omitempty"`
 	// 平台类型,包括 Android、iOS 等
-	Platforms []*PostDatacubeGetweanalysisappiduserportraitResponsePlatformsObject `json:"platforms,omitempty"`
+	Platforms []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewPlatformsObject `json:"platforms,omitempty"`
 	// 终端类型,包括 iPhone,android,其他
-	Devices []*PostDatacubeGetweanalysisappiduserportraitResponseDevicesObject `json:"devices,omitempty"`
+	Devices []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewDevicesObject `json:"devices,omitempty"`
 	// 年龄,包括17岁以下、18-24岁等区间
-	Ages []*PostDatacubeGetweanalysisappiduserportraitResponseAgesObject `json:"ages,omitempty"`
+	Ages []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewAgesObject `json:"ages,omitempty"`
 }
 
-// PostDatacubeGetweanalysisappiduserportraitResponseProvinceObject is a documented nested object.
-type PostDatacubeGetweanalysisappiduserportraitResponseProvinceObject struct {
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewProvinceObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewProvinceObject struct {
 	// 属性值id
 	ID int64 `json:"id,omitzero"`
 	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
@@ -312,8 +312,8 @@ type PostDatacubeGetweanalysisappiduserportraitResponseProvinceObject struct {
 	Value int64 `json:"value,omitzero"`
 }
 
-// PostDatacubeGetweanalysisappiduserportraitResponseCityObject is a documented nested object.
-type PostDatacubeGetweanalysisappiduserportraitResponseCityObject struct {
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewCityObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewCityObject struct {
 	// 属性值id
 	ID int64 `json:"id,omitzero"`
 	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
@@ -322,8 +322,8 @@ type PostDatacubeGetweanalysisappiduserportraitResponseCityObject struct {
 	Value int64 `json:"value,omitzero"`
 }
 
-// PostDatacubeGetweanalysisappiduserportraitResponseGendersObject is a documented nested object.
-type PostDatacubeGetweanalysisappiduserportraitResponseGendersObject struct {
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewGendersObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewGendersObject struct {
 	// 属性值id
 	ID int64 `json:"id,omitzero"`
 	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
@@ -332,8 +332,8 @@ type PostDatacubeGetweanalysisappiduserportraitResponseGendersObject struct {
 	Value int64 `json:"value,omitzero"`
 }
 
-// PostDatacubeGetweanalysisappiduserportraitResponsePlatformsObject is a documented nested object.
-type PostDatacubeGetweanalysisappiduserportraitResponsePlatformsObject struct {
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewPlatformsObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewPlatformsObject struct {
 	// 属性值id
 	ID int64 `json:"id,omitzero"`
 	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
@@ -342,8 +342,8 @@ type PostDatacubeGetweanalysisappiduserportraitResponsePlatformsObject struct {
 	Value int64 `json:"value,omitzero"`
 }
 
-// PostDatacubeGetweanalysisappiduserportraitResponseDevicesObject is a documented nested object.
-type PostDatacubeGetweanalysisappiduserportraitResponseDevicesObject struct {
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewDevicesObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewDevicesObject struct {
 	// 属性值id
 	ID int64 `json:"id,omitzero"`
 	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
@@ -352,8 +352,8 @@ type PostDatacubeGetweanalysisappiduserportraitResponseDevicesObject struct {
 	Value int64 `json:"value,omitzero"`
 }
 
-// PostDatacubeGetweanalysisappiduserportraitResponseAgesObject is a documented nested object.
-type PostDatacubeGetweanalysisappiduserportraitResponseAgesObject struct {
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewAgesObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvNewAgesObject struct {
 	// 属性值id
 	ID int64 `json:"id,omitzero"`
 	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
@@ -365,17 +365,77 @@ type PostDatacubeGetweanalysisappiduserportraitResponseAgesObject struct {
 // PostDatacubeGetweanalysisappiduserportraitResponseVisitUvObject is a documented nested object.
 type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvObject struct {
 	// 省份,如北京、广东等
-	Province []*PostDatacubeGetweanalysisappiduserportraitResponseProvinceObject `json:"province,omitempty"`
+	Province []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvProvinceObject `json:"province,omitempty"`
 	// 城市,如北京、广州等
-	City []*PostDatacubeGetweanalysisappiduserportraitResponseCityObject `json:"city,omitempty"`
+	City []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvCityObject `json:"city,omitempty"`
 	// 性别,包括男、女、未知
-	Genders []*PostDatacubeGetweanalysisappiduserportraitResponseGendersObject `json:"genders,omitempty"`
+	Genders []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvGendersObject `json:"genders,omitempty"`
 	// 平台类型,包括 Android、iOS 等
-	Platforms []*PostDatacubeGetweanalysisappiduserportraitResponsePlatformsObject `json:"platforms,omitempty"`
+	Platforms []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvPlatformsObject `json:"platforms,omitempty"`
 	// 终端类型,包括 iPhone,android,其他
-	Devices []*PostDatacubeGetweanalysisappiduserportraitResponseDevicesObject `json:"devices,omitempty"`
+	Devices []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvDevicesObject `json:"devices,omitempty"`
 	// 年龄,包括17岁以下、18-24岁等区间
-	Ages []*PostDatacubeGetweanalysisappiduserportraitResponseAgesObject `json:"ages,omitempty"`
+	Ages []*PostDatacubeGetweanalysisappiduserportraitResponseVisitUvAgesObject `json:"ages,omitempty"`
+}
+
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvProvinceObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvProvinceObject struct {
+	// 属性值id
+	ID int64 `json:"id,omitzero"`
+	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
+	Name string `json:"name,omitempty"`
+	// 该场景访问uv
+	Value int64 `json:"value,omitzero"`
+}
+
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvCityObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvCityObject struct {
+	// 属性值id
+	ID int64 `json:"id,omitzero"`
+	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
+	Name string `json:"name,omitempty"`
+	// 该场景访问uv
+	Value int64 `json:"value,omitzero"`
+}
+
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvGendersObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvGendersObject struct {
+	// 属性值id
+	ID int64 `json:"id,omitzero"`
+	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
+	Name string `json:"name,omitempty"`
+	// 该场景访问uv
+	Value int64 `json:"value,omitzero"`
+}
+
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvPlatformsObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvPlatformsObject struct {
+	// 属性值id
+	ID int64 `json:"id,omitzero"`
+	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
+	Name string `json:"name,omitempty"`
+	// 该场景访问uv
+	Value int64 `json:"value,omitzero"`
+}
+
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvDevicesObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvDevicesObject struct {
+	// 属性值id
+	ID int64 `json:"id,omitzero"`
+	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
+	Name string `json:"name,omitempty"`
+	// 该场景访问uv
+	Value int64 `json:"value,omitzero"`
+}
+
+// PostDatacubeGetweanalysisappiduserportraitResponseVisitUvAgesObject is a documented nested object.
+type PostDatacubeGetweanalysisappiduserportraitResponseVisitUvAgesObject struct {
+	// 属性值id
+	ID int64 `json:"id,omitzero"`
+	// 属性值名称,与id对应。属性值为province、 city、 genders 、 platforms、devices 、 ages。
+	Name string `json:"name,omitempty"`
+	// 该场景访问uv
+	Value int64 `json:"value,omitzero"`
 }
 
 func (c *Client) PostDatacubeGetweanalysisappiduserportrait(ctx context.Context, req *PostDatacubeGetweanalysisappiduserportraitRequest) (*PostDatacubeGetweanalysisappiduserportraitResponse, error) {
@@ -629,19 +689,19 @@ type PostWxaBusinessPerformanceBootResponse struct {
 // PostWxaBusinessPerformanceBootResponseDataObject is a documented nested object.
 type PostWxaBusinessPerformanceBootResponseDataObject struct {
 	// 返回的性能数据
-	Body *PostWxaBusinessPerformanceBootResponseBodyObject `json:"body,omitempty"`
+	Body *PostWxaBusinessPerformanceBootResponseDataBodyObject `json:"body,omitempty"`
 }
 
-// PostWxaBusinessPerformanceBootResponseBodyObject is a documented nested object.
-type PostWxaBusinessPerformanceBootResponseBodyObject struct {
+// PostWxaBusinessPerformanceBootResponseDataBodyObject is a documented nested object.
+type PostWxaBusinessPerformanceBootResponseDataBodyObject struct {
 	// 返回的数据数组
-	Tables []*PostWxaBusinessPerformanceBootResponseTablesObject `json:"tables,omitempty"`
+	Tables []*PostWxaBusinessPerformanceBootResponseDataBodyTablesObject `json:"tables,omitempty"`
 	// 数组大小
 	Count int64 `json:"count,omitzero"`
 }
 
-// PostWxaBusinessPerformanceBootResponseTablesObject is a documented nested object.
-type PostWxaBusinessPerformanceBootResponseTablesObject struct {
+// PostWxaBusinessPerformanceBootResponseDataBodyTablesObject is a documented nested object.
+type PostWxaBusinessPerformanceBootResponseDataBodyTablesObject struct {
 	// 性能数据指标id
 	ID string `json:"id,omitempty"`
 	// 按时间排列的性能数据
