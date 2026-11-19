@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.0.1 (2026-11-19)
+
 ### Added
 
 - Typed WeChat server API client suite (`miniprogram`, `official`) generated
