@@ -227,4 +227,4 @@ the wire behaviour of the generated clients.
 
 ## License
 
-MIT
+**weixin-api** is released under the MIT license. [See LICENSE](LICENSE) for details.
